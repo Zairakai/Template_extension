@@ -1,0 +1,48 @@
+import vue from '@vitejs/plugin-vue'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { defineConfig, type Plugin } from 'vite'
+import { buildManifest } from './tools/manifest.mjs'
+
+const read = (file: string) => JSON.parse(readFileSync(resolve(import.meta.dirname, file), 'utf8'))
+
+// Writes dist/<browser>/manifest.json: the base manifest, what the browser changes, and the version of package.json.
+function manifest(browser: string): Plugin {
+  return {
+    name: 'extension-manifest',
+    generateBundle() {
+      const { version } = read('package.json')
+      const file = read('browsers.json')[browser]?.manifest
+      const override = file ? read(file) : {}
+      const source = JSON.stringify(buildManifest(read('manifests/base.json'), override, version), null, 2)
+      this.emitFile({ type: 'asset', fileName: 'manifest.json', source })
+    },
+  }
+}
+
+// One build per browser (tools/build.mjs sets BROWSER). The pages are the index.html of the folders of src/, the
+// background is a script that keeps its own name, because the manifest points at it.
+export default defineConfig(() => {
+  const browser = process.env.BROWSER ?? 'chromium'
+  return {
+    root: 'src',
+    base: './',
+    publicDir: resolve(import.meta.dirname, 'public'),
+    plugins: [vue(), manifest(browser)],
+    build: {
+      outDir: resolve(import.meta.dirname, 'dist', browser),
+      emptyOutDir: true,
+      target: 'es2022',
+      rollupOptions: {
+        input: {
+          options: resolve(import.meta.dirname, 'src/options/index.html'),
+          popup: resolve(import.meta.dirname, 'src/popup/index.html'),
+          'background/index': resolve(import.meta.dirname, 'src/background/index.ts'),
+        },
+        output: {
+          entryFileNames: (chunk) => (chunk.name === 'background/index' ? 'background/index.js' : 'assets/[name]-[hash].js'),
+        },
+      },
+    },
+  }
+})

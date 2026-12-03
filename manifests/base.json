@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "{{EXTENSION_NAME}}",
+  "version": "0.0.0",
+  "description": "{{EXTENSION_DESCRIPTION}}",
+  "permissions": ["storage"],
+  "options_ui": { "page": "options/index.html", "open_in_tab": true },
+  "action": { "default_popup": "popup/index.html" }
+}

@@ -1,0 +1,110 @@
+@use '@zairakai/mithril-scss/components';
+@use 'appearance';
+
+// The styles of the components and the light and dark tokens come from mithril-scss. What follows is what every page
+// of an extension needs, and it is the base of the accessibility of the pages.
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 1rem;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  font-size: 0.95rem;
+  line-height: var(--ext-line-height, normal);
+  letter-spacing: var(--ext-letter-spacing, 0);
+  word-spacing: var(--ext-word-spacing, 0);
+  color: var(--on-background);
+  background: var(--background);
+}
+
+// The spacing of the letters is for scripts that have letters apart. In the ones that join them (Arabic and the scripts
+// written the same way) or draw a syllable as one block (the Indic scripts and those of South-East Asia), it breaks the
+// word: the spacing of the words and of the lines stays. The language of the page is on the root.
+body:lang(
+  ar,
+  fa,
+  ur,
+  ps,
+  sd,
+  ug,
+  ckb,
+  dv,
+  hi,
+  bn,
+  ta,
+  te,
+  mr,
+  gu,
+  kn,
+  ml,
+  pa,
+  or,
+  as,
+  ne,
+  si,
+  my,
+  km,
+  lo,
+  th
+) {
+  letter-spacing: 0;
+}
+
+header nav {
+  display: flex;
+  gap: 1rem;
+  margin-block: 0.5rem;
+
+  // The current view is underlined, not only coloured.
+  a[aria-current='page'] {
+    font-weight: 700;
+    text-decoration: underline;
+  }
+}
+
+// Text for a screen reader that the page does not show.
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+// The link that skips the header: out of the way until the keyboard reaches it.
+.skip-link {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  padding: 0.5rem 1rem;
+  color: var(--on-primary);
+  background: var(--primary);
+  transform: translateY(-100%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+// The target of the skip link takes the focus by the script, not by the user: no ring around the page.
+main[tabindex='-1']:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}

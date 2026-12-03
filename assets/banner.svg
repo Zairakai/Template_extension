@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+<defs><linearGradient id="bn-template-extension" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E1450"/><stop offset="1" stop-color="#150A26"/></linearGradient><clipPath id="rc-template-extension"><rect width="1280" height="640" rx="32"/></clipPath></defs>
+<g clip-path="url(#rc-template-extension)">
+<rect width="1280" height="640" fill="url(#bn-template-extension)"/>
+<ellipse cx="640" cy="-200" rx="900" ry="320" fill="#FFFFFF" fill-opacity=".09"/>
+<g transform="matrix(0.5,0,0,0.5,120,160)">
+<defs><linearGradient id="bg-tpl-ext" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A855F7"/><stop offset="1" stop-color="#DB2777"/></linearGradient><clipPath id="clip-tpl-ext"><path d="M512,112C512,50 462,0 400,0H112C50,0 0,50 0,112V400C0,462 50,512 112,512H400C462,512 512,462 512,400Z"/></clipPath></defs>
+<path d="M512,112C512,50 462,0 400,0H112C50,0 0,50 0,112V400C0,462 50,512 112,512H400C462,512 512,462 512,400Z" fill="url(#bg-tpl-ext)"/>
+<g clip-path="url(#clip-tpl-ext)"><ellipse cx="256" cy="-120" rx="380" ry="260" fill="#FFFFFF" fill-opacity=".10"/></g>
+<path d="M512,112C512,50 462,0 400,0H112C50,0 0,50 0,112V400C0,462 50,512 112,512H400C462,512 512,462 512,400Z" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="4" transform="translate(2 2) scale(.992)"/>
+<rect x="64" y="64" width="384" height="398" rx="96" fill="#000000" fill-opacity=".14"/>
+<rect x="64" y="64" width="384" height="384" rx="96" fill="#FFFFFF" fill-opacity=".20" stroke="#FFFFFF" stroke-opacity=".95" stroke-width="7" stroke-dasharray="26 18"/>
+<g transform="translate(256 256) scale(9.0000) translate(-12.0 -12.0)"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<text x="440" y="270" font-family="'Segoe UI', 'DejaVu Sans', sans-serif" font-weight="700" font-size="54" fill="#FFFFFF">Template Extension</text>
+<text x="444" y="340" font-family="'Segoe UI', 'DejaVu Sans', sans-serif" font-size="30" fill="#FFFFFF" fill-opacity=".85">Template of a new browser extension:</text>
+<text x="444" y="380" font-family="'Segoe UI', 'DejaVu Sans', sans-serif" font-size="30" fill="#FFFFFF" fill-opacity=".85">Vite, Vue and TypeScript, one build per</text>
+<text x="444" y="420" font-family="'Segoe UI', 'DejaVu Sans', sans-serif" font-size="30" fill="#FFFFFF" fill-opacity=".85">browser, translations and accessibility.</text>
+<rect x="120" y="458" width="117" height="52" rx="26" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-opacity=".40" stroke-width="2"/><text x="178.5" y="493" text-anchor="middle" font-family="'DejaVu Sans', sans-serif" font-size="24" fill="#FFFFFF">Vite</text>
+<rect x="253" y="458" width="259" height="52" rx="26" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-opacity=".40" stroke-width="2"/><text x="382.5" y="493" text-anchor="middle" font-family="'DejaVu Sans', sans-serif" font-size="24" fill="#FFFFFF">Vue and Pinia</text>
+<rect x="528" y="458" width="370" height="52" rx="26" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-opacity=".40" stroke-width="2"/><text x="713" y="493" text-anchor="middle" font-family="'DejaVu Sans', sans-serif" font-size="24" fill="#FFFFFF">Chromium and Firefox</text>
+<rect x="914" y="458" width="212" height="52" rx="26" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-opacity=".40" stroke-width="2"/><text x="1020" y="493" text-anchor="middle" font-family="'DejaVu Sans', sans-serif" font-size="24" fill="#FFFFFF">Accessible</text>
+</g>
+<rect x="2" y="2" width="1276" height="636" rx="30" fill="none" stroke="#94A3B8" stroke-opacity=".55" stroke-width="4"/>
+</svg>

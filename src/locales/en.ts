@@ -1,0 +1,38 @@
+export default {
+  app: { title: 'Demo Extension', skip: 'Skip to the settings' },
+  options: {
+    title: 'Settings',
+    enabled: 'Enabled',
+    enabledHelp: 'Turn the extension off without removing it.',
+    language: 'Language',
+    saved: 'Saved.',
+    navigation: 'Settings sections',
+    about: 'About',
+    aboutText: 'A browser extension made with the Zairakai template.',
+  },
+  appearance: {
+    title: 'Appearance',
+    help: 'Colours, contrast, movement and text, for the way you see and read best. Each page of the extension follows these choices.',
+    themeLabel: 'Theme',
+    theme: { auto: 'Follow the system', light: 'Light', dark: 'Dark' },
+    visionLabel: 'Colour vision',
+    vision: {
+      standard: 'Standard',
+      'red-green': 'Red-green colour blindness',
+      'blue-yellow': 'Blue-yellow colour blindness',
+      monochrome: 'No colour',
+    },
+    contrastLabel: 'Contrast',
+    contrast: { auto: 'Follow the system', standard: 'Standard', high: 'High' },
+    motionLabel: 'Movement',
+    motion: { auto: 'Follow the system', reduce: 'Reduced' },
+    scaleLabel: 'Text size',
+    spacingLabel: 'Text spacing',
+    spacing: {
+      default: 'Usual',
+      wide: 'Wide',
+      wcag: 'Minimum of WCAG 1.4.12',
+      widest: 'Widest',
+    },
+  },
+}

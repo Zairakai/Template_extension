@@ -1,0 +1,68 @@
+# .gitlab-ci.yml
+# The quality jobs come from @zairakai/js-dev-tools (the pipeline of a JS application: no npm publication).
+# The ref is the version of js-dev-tools that is installed: init.sh sets it, and `npm update` keeps it in step.
+#
+# The order: the build, the checks (js:validate and js:quality, from dev-tools), the tests, then the zips.
+# A zip is made only when everything before it passed. The tests in a real browser (npm run e2e) run in the official
+# Playwright image, which has what the browsers need; Selenium Manager fetches the browser and its driver.
+
+include:
+  - project: 'zairakai/npm-packages/js-dev-tools'
+    ref: 0.0.0
+    file: '.gitlab/ci/pipeline-js-app.yml'
+
+variables:
+  CACHE_KEY: '{{EXTENSION_SLUG}}'
+
+extension:build:
+  extends:
+    - .js:base
+    - .js:cache
+    - .js:rules
+  stage: validate
+  image: ${NODE_IMAGE}
+  needs: ['js:install']
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 hour
+
+extension:e2e:
+  extends:
+    - .js:base
+    - .js:cache
+    - .js:rules
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.65.2-noble
+  needs: ['js:install', 'extension:build']
+  parallel:
+    matrix:
+      - BROWSER: [chrome, firefox]
+  script:
+    - npm run e2e
+
+extension:package:
+  extends:
+    - .js:base
+    - .js:cache
+    - .js:rules
+  stage: release
+  image: ${NODE_IMAGE}
+  needs:
+    - extension:build
+    - js:validate:markdownlint
+    - js:quality:lint
+    - js:quality:format
+    - js:quality:stylelint
+    - js:quality:typecheck
+    - js:quality:knip
+    - js:test
+    - extension:e2e
+  script:
+    - npm run package
+  artifacts:
+    paths:
+      - dist/*.zip
+    expire_in: 1 week

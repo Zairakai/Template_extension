@@ -1,0 +1,46 @@
+{
+  "name": "{{EXTENSION_SLUG}}",
+  "version": "0.0.0",
+  "private": true,
+  "description": "{{EXTENSION_DESCRIPTION}}",
+  "license": "MIT",
+  "author": "Stanislas Poisson <stanislas.p@the-white-rabbits.fr> (https://the-white-rabbits.fr)",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "BROWSER=${BROWSER:-chromium} vite build --watch",
+    "build": "node tools/build.mjs",
+    "package": "node tools/package.mjs",
+    "e2e": "node --test --test-concurrency=1 --test-timeout=240000 tests/e2e/*.e2e.mjs",
+    "postinstall": "bash node_modules/@zairakai/js-dev-tools/scripts/setup-project.sh --silent || true",
+    "browsers": "node tools/browsers.mjs",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run --config config/dev-tools/vitest.config.js"
+  },
+  "dependencies": {
+    "@zairakai/js-i18n": "latest",
+    "@zairakai/mithril-scss": "latest",
+    "@zairakai/vue-components": "latest",
+    "pinia": "latest",
+    "vue": "latest",
+    "vue-router": "latest"
+  },
+  "devDependencies": {
+    "@types/chrome": "latest",
+    "@types/node": "latest",
+    "@vitejs/plugin-vue": "latest",
+    "fflate": "latest",
+    "@vitest/coverage-v8": "latest",
+    "@zairakai/js-dev-tools": "latest",
+    "axe-core": "latest",
+    "knip": "latest",
+    "sass": "latest",
+    "selenium-webdriver": "latest",
+    "typescript": "latest",
+    "vite": "latest",
+    "vitest": "latest",
+    "vue-tsc": "latest"
+  }
+}
