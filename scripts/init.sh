@@ -160,7 +160,15 @@ ask HOST "Where the project lives (github, gitlab or none)" "github"
 [[ "$HOST" =~ ^(github|gitlab|none)$ ]] || die "the host must be github, gitlab or none, got '${HOST}'"
 ask REPOSITORY "Path of the repository, owner/name (optional, Enter to skip)"
 
-export EXTENSION_SLUG EXTENSION_NAME EXTENSION_DESCRIPTION SERVICE_DESK_TOKEN HOST REPOSITORY
+# The address of the repository and what a change request is called depend on the host.
+case "$HOST" in
+  github) REPOSITORY_URL="https://github.com/${REPOSITORY}"; REVIEW_REQUEST="pull request" ;;
+  gitlab) REPOSITORY_URL="https://gitlab.com/${REPOSITORY}"; REVIEW_REQUEST="merge request" ;;
+  *) REPOSITORY_URL=""; REVIEW_REQUEST="change request" ;;
+esac
+[[ -n "$REPOSITORY" ]] || REPOSITORY_URL=""
+
+export EXTENSION_SLUG EXTENSION_NAME EXTENSION_DESCRIPTION SERVICE_DESK_TOKEN HOST REPOSITORY REPOSITORY_URL REVIEW_REQUEST
 
 # REPLACEMENT
 # ================
@@ -179,6 +187,25 @@ case "$HOST" in
 esac
 rm -rf -- ci
 
+# The tests in a real browser follow the browsers that are supported: Chrome and Edge run the chromium build.
+github_browsers=()
+gitlab_browsers=()
+if [[ " ${BROWSERS} " == *" chromium "* ]]; then
+  github_browsers+=(chrome edge)
+  gitlab_browsers+=(chrome)
+fi
+if [[ " ${BROWSERS} " == *" firefox "* ]]; then
+  github_browsers+=(firefox)
+  gitlab_browsers+=(firefox)
+fi
+printf -v GITHUB_MATRIX '%s, ' "${github_browsers[@]}"
+printf -v GITLAB_MATRIX '%s, ' "${gitlab_browsers[@]}"
+GITHUB_MATRIX="${GITHUB_MATRIX%, }"
+GITLAB_MATRIX="${GITLAB_MATRIX%, }"
+export GITHUB_MATRIX GITLAB_MATRIX
+[[ ! -f .github/workflows/ci.yml ]] || perl -pi -e 's/browser: \[chrome, edge, firefox\]/browser: [$ENV{GITHUB_MATRIX}]/' .github/workflows/ci.yml
+[[ ! -f .gitlab-ci.yml ]] || perl -pi -e 's/BROWSER: \[chrome, firefox\]/BROWSER: [$ENV{GITLAB_MATRIX}]/' .gitlab-ci.yml
+
 # The note for the people who start from the template is not for the package.
 perl -0pi -e 's/<!-- template:start -->.*?<!-- template:end -->\n+//s' README.md
 
@@ -189,6 +216,8 @@ while IFS= read -r -d '' file; do
     s/\{\{EXTENSION_NAME\}\}/$ENV{EXTENSION_NAME}/g;
     s/\{\{EXTENSION_DESCRIPTION\}\}/$ENV{EXTENSION_DESCRIPTION}/g;
     s/\{\{SERVICE_DESK_TOKEN\}\}/$ENV{SERVICE_DESK_TOKEN}/g;
+    s/\{\{REPOSITORY_URL\}\}/$ENV{REPOSITORY_URL}/g;
+    s/\{\{REVIEW_REQUEST\}\}/$ENV{REVIEW_REQUEST}/g;
   ' "$file"
 done < <(template_files)
 
@@ -227,6 +256,14 @@ if confirm INIT_INSTALL "$question"; then
   "
   installed=1
 fi
+
+# The contributing guide and the security policy of an extension are the ones of the template, not the ones of
+# dev-tools, which describe an npm package (its scripts, its hooks, its shell tests). CODE_OF_CONDUCT stays the
+# shared one.
+cp governance/CONTRIBUTING.md governance/SECURITY.md .
+rm -rf -- governance
+# Without an address for the repository, the link to its issues goes.
+[[ -n "$REPOSITORY_URL" ]] || perl -ni -e 'print unless /\[issues\]/' SECURITY.md
 
 # The governance stub leaves two TODO lines, which this package can fill.
 export TODO_DESK="TODO: add your project service desk email"
