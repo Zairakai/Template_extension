@@ -84,6 +84,13 @@ header nav {
   overflow: hidden;
 }
 
+// A link in a list is a target of at least 24 px (WCAG 2.5.8), whatever the size of the text.
+main ul a {
+  display: inline-block;
+  min-block-size: 24px;
+  padding-block: 2px;
+}
+
 // The link that skips the header: out of the way until the keyboard reaches it.
 .skip-link {
   position: absolute;

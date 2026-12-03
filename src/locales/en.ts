@@ -1,5 +1,5 @@
 export default {
-  app: { title: 'Demo Extension', skip: 'Skip to the settings' },
+  app: { title: '{{EXTENSION_NAME}}', skip: 'Skip to the settings' },
   options: {
     title: 'Settings',
     enabled: 'Enabled',
