@@ -16,7 +16,9 @@ describe('links', () => {
   })
 
   it('holds the code of the language and nothing else', () => {
-    const query = new URLSearchParams(translationReportUrl('zh_CN').split('?')[1])
+    const query = new URLSearchParams(
+      translationReportUrl('zh_CN').split('?')[1],
+    )
     expect([...query.keys()].sort()).toEqual(['language', 'template', 'title'])
   })
 

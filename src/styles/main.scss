@@ -338,7 +338,8 @@ button {
   display: inline-flex;
   align-items: center;
   gap: mithril.px-to-rem(6px);
-  padding: mithril.get-spacing(4) mithril.px-to-rem(12px) mithril.get-spacing(4) mithril.get-spacing(4);
+  padding: mithril.get-spacing(4) mithril.px-to-rem(12px) mithril.get-spacing(4)
+    mithril.get-spacing(4);
   border: mithril.px-to-rem(2px) solid var(--state);
   border-radius: var(--ext-radius-full);
   font-size: mithril.get-type(body-medium, size);

@@ -17,7 +17,10 @@ const settings = useSettingsStore()
 // The options of a list: the value, and its name in the language of the page.
 const named = (group: string, values: readonly string[]) =>
   Object.fromEntries(
-    values.map((value) => [value, t(`appearance_${group}_${value.replaceAll('-', '_')}`)]),
+    values.map((value) => [
+      value,
+      t(`appearance_${group}_${value.replaceAll('-', '_')}`),
+    ]),
   )
 
 const themes = computed(() =>

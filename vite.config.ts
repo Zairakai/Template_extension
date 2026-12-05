@@ -5,7 +5,8 @@ import { type Plugin, defineConfig } from 'vite'
 import { checkLocales, localeCodes, shippedMessages } from './tools/locales.mjs'
 import { buildManifest } from './tools/manifest.mjs'
 
-const read = (file: string) => JSON.parse(readFileSync(resolve(import.meta.dirname, file), 'utf8'))
+const read = (file: string) =>
+  JSON.parse(readFileSync(resolve(import.meta.dirname, file), 'utf8'))
 
 // Writes dist/<browser>/manifest.json: the base manifest, what the browser changes, and the version of package.json.
 function manifest(browser: string): Plugin {
@@ -14,10 +15,12 @@ function manifest(browser: string): Plugin {
     generateBundle() {
       const { version } = read('package.json')
       const file = read('browsers.json')[browser]?.manifest
-      const override = file
-        ? read(file)
-        : {}
-      const source = JSON.stringify(buildManifest(read('manifests/base.json'), override, version), null, 2)
+      const override = file ? read(file) : {}
+      const source = JSON.stringify(
+        buildManifest(read('manifests/base.json'), override, version),
+        null,
+        2,
+      )
       this.emitFile({ type: 'asset', fileName: 'manifest.json', source })
     },
   }
@@ -73,12 +76,16 @@ export default defineConfig(() => {
         input: {
           options: resolve(import.meta.dirname, 'src/options/index.html'),
           popup: resolve(import.meta.dirname, 'src/popup/index.html'),
-          'background/index': resolve(import.meta.dirname, 'src/background/index.ts'),
+          'background/index': resolve(
+            import.meta.dirname,
+            'src/background/index.ts',
+          ),
         },
         output: {
-          entryFileNames: (chunk) => (chunk.name === 'background/index'
+          entryFileNames: (chunk) =>
+            chunk.name === 'background/index'
               ? 'background/index.js'
-              : 'assets/[name]-[hash].js'),
+              : 'assets/[name]-[hash].js',
         },
       },
     },

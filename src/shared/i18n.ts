@@ -57,7 +57,10 @@ export function format(
     ]),
   )
   const fill = (text: string) =>
-    text.replace(/\$(\d)/g, (_, n: string) => substitutions[Number(n) - 1] ?? '')
+    text.replace(
+      /\$(\d)/g,
+      (_, n: string) => substitutions[Number(n) - 1] ?? '',
+    )
   return entry.message.replace(
     /\$\$|\$([A-Za-z0-9_@]+)\$/g,
     (match, name: string | undefined) => {
@@ -85,9 +88,10 @@ export async function selectLanguage(
   try {
     const messages = await fetchMessages(setting)
     // A text that the language does not have is shown in the default language, not in the one of the browser.
-    const fallback = setting === DEFAULT_LOCALE
-      ? {}
-      : await fetchMessages(DEFAULT_LOCALE).catch(() => ({}))
+    const fallback =
+      setting === DEFAULT_LOCALE
+        ? {}
+        : await fetchMessages(DEFAULT_LOCALE).catch(() => ({}))
     chosen.value = { ...fallback, ...messages }
   } catch {
     chosen.value = null
@@ -95,7 +99,9 @@ export async function selectLanguage(
 }
 
 async function readMessages(code: string): Promise<Messages> {
-  const response = await fetch(api.runtime.getURL(`_locales/${code}/messages.json`))
+  const response = await fetch(
+    api.runtime.getURL(`_locales/${code}/messages.json`),
+  )
   return (await response.json()) as Messages
 }
 

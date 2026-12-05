@@ -35,5 +35,7 @@ const links = computed(() => {
       >
     </li>
   </ul>
-  <p class="hint">{{ t('about_version', version) }} · {{ t('about_licence') }}</p>
+  <p class="hint">
+    {{ t('about_version', version) }} · {{ t('about_licence') }}
+  </p>
 </template>

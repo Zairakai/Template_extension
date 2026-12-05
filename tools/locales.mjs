@@ -32,7 +32,8 @@ export function localeCodes(root) {
     .sort()
 }
 
-export const messagesFile = (root, code) => join(root, 'src', 'locales', code, 'messages.json')
+export const messagesFile = (root, code) =>
+  join(root, 'src', 'locales', code, 'messages.json')
 
 // What ships: the messages without their descriptions (they are for the translators), on one line.
 export function shippedMessages(root, code) {
@@ -50,7 +51,9 @@ export function shippedMessages(root, code) {
 function usedNames(root) {
   const messages = join('src', 'locales')
   const files = [
-    ...walk(join(root, 'src')).filter((file) => /\.(ts|vue|html)$/.test(file) && !file.includes(messages)),
+    ...walk(join(root, 'src')).filter(
+      (file) => /\.(ts|vue|html)$/.test(file) && !file.includes(messages),
+    ),
     ...walk(join(root, 'manifests')),
   ]
   const text = files.map((file) => readFileSync(file, 'utf8')).join('\n')
@@ -65,7 +68,9 @@ function usedNames(root) {
     literal.add(name)
   }
 
-  for (const [, template] of text.matchAll(/`([A-Za-z0-9_@]{2,}[^`]*?\$\{[^`]*?)`/g)) {
+  for (const [, template] of text.matchAll(
+    /`([A-Za-z0-9_@]{2,}[^`]*?\$\{[^`]*?)`/g,
+  )) {
     const pieces = template.split(/\$\{[^}]*\}/).map(escape)
     patterns.push(new RegExp(`^${pieces.join(`${NAME_CHARACTERS}+`)}$`))
   }
@@ -79,32 +84,51 @@ export function checkLocales(root) {
   const warnings = []
   const files = []
 
-  const manifest = JSON.parse(readFileSync(join(root, 'manifests', 'base.json'), 'utf8'))
+  const manifest = JSON.parse(
+    readFileSync(join(root, 'manifests', 'base.json'), 'utf8'),
+  )
   const fallback = manifest.default_locale
 
   if (!fallback) {
-    return { errors: ['manifests/base.json: "default_locale" is missing'], warnings, files }
+    return {
+      errors: ['manifests/base.json: "default_locale" is missing'],
+      warnings,
+      files,
+    }
   }
 
   const codes = localeCodes(root)
 
   if (!codes.includes(fallback)) {
-    return { errors: [`src/locales/${fallback}: the folder of the default language is missing`], warnings, files }
+    return {
+      errors: [
+        `src/locales/${fallback}: the folder of the default language is missing`,
+      ],
+      warnings,
+      files,
+    }
   }
 
-  const listed = [...readFileSync(join(root, 'src', 'locales', 'languages.ts'), 'utf8').matchAll(/code: '([^']+)'/g)].map(
-    (match) => match[1],
-  )
+  const listed = [
+    ...readFileSync(
+      join(root, 'src', 'locales', 'languages.ts'),
+      'utf8',
+    ).matchAll(/code: '([^']+)'/g),
+  ].map((match) => match[1])
 
   for (const code of codes) {
     if (!listed.includes(code)) {
-      errors.push(`src/locales/${code}: the language is not in the list of src/locales/languages.ts`)
+      errors.push(
+        `src/locales/${code}: the language is not in the list of src/locales/languages.ts`,
+      )
     }
   }
 
   for (const code of listed) {
     if (!codes.includes(code)) {
-      errors.push(`src/locales/languages.ts: "${code}" has no folder in src/locales`)
+      errors.push(
+        `src/locales/languages.ts: "${code}" has no folder in src/locales`,
+      )
     }
   }
 
@@ -133,19 +157,29 @@ export function checkLocales(root) {
 
     for (const [name, entry] of Object.entries(messages)) {
       if (!NAME.test(name)) {
-        errors.push(`${label}: "${name}" is not a name that the browsers accept (A-Z, a-z, 0-9, _ and @)`)
+        errors.push(
+          `${label}: "${name}" is not a name that the browsers accept (A-Z, a-z, 0-9, _ and @)`,
+        )
       }
 
       if (typeof entry?.message !== 'string') {
-        errors.push(`${label}: "${name}" has no "message" text (the file is flat: name, then message)`)
+        errors.push(
+          `${label}: "${name}" has no "message" text (the file is flat: name, then message)`,
+        )
         continue
       }
 
-      const defined = Object.keys(entry.placeholders ?? {}).map((key) => key.toLowerCase())
+      const defined = Object.keys(entry.placeholders ?? {}).map((key) =>
+        key.toLowerCase(),
+      )
 
-      for (const [, placeholder] of entry.message.matchAll(/\$([A-Za-z0-9_@]+)\$/g)) {
+      for (const [, placeholder] of entry.message.matchAll(
+        /\$([A-Za-z0-9_@]+)\$/g,
+      )) {
         if (!defined.includes(placeholder.toLowerCase())) {
-          errors.push(`${label}: "${name}" uses $${placeholder}$ but defines no placeholder of that name`)
+          errors.push(
+            `${label}: "${name}" uses $${placeholder}$ but defines no placeholder of that name`,
+          )
         }
       }
     }
@@ -164,14 +198,18 @@ export function checkLocales(root) {
 
     for (const name of Object.keys(messages)) {
       if (!(name in reference)) {
-        errors.push(`src/locales/${code}/messages.json: "${name}" is not in ${fallback}, the default language`)
+        errors.push(
+          `src/locales/${code}/messages.json: "${name}" is not in ${fallback}, the default language`,
+        )
       }
     }
 
     const missing = Object.keys(reference).filter((name) => !(name in messages))
 
     if (missing.length > 0) {
-      warnings.push(`src/locales/${code}: ${missing.length} text(s) missing, shown in ${fallback}: ${missing.join(', ')}`)
+      warnings.push(
+        `src/locales/${code}: ${missing.length} text(s) missing, shown in ${fallback}: ${missing.join(', ')}`,
+      )
     }
   }
 
@@ -179,7 +217,9 @@ export function checkLocales(root) {
 
   for (const name of literal) {
     if (!(name in reference)) {
-      errors.push(`the code asks for "${name}", which ${fallback} does not have`)
+      errors.push(
+        `the code asks for "${name}", which ${fallback} does not have`,
+      )
     }
   }
 
@@ -187,10 +227,14 @@ export function checkLocales(root) {
     const used =
       literal.has(name) ||
       patterns.some((pattern) => pattern.test(name)) ||
-      new RegExp(`(?<!${NAME_CHARACTERS})${escape(name)}(?!${NAME_CHARACTERS})`).test(text)
+      new RegExp(
+        `(?<!${NAME_CHARACTERS})${escape(name)}(?!${NAME_CHARACTERS})`,
+      ).test(text)
 
     if (!used) {
-      errors.push(`src/locales/${fallback}/messages.json: "${name}" is not used, delete it so it does not ship`)
+      errors.push(
+        `src/locales/${fallback}/messages.json: "${name}" is not used, delete it so it does not ship`,
+      )
     }
   }
 

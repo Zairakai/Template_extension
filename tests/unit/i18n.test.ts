@@ -19,13 +19,13 @@ vi.mock('../../src/locales/languages', () => {
     LANGUAGES: languages,
     DEFAULT_LOCALE: 'en',
     LANGUAGE_CODES: languages.map((language) => language.code),
-    languageOf: (code: string) => languages.find((language) => language.code === code),
+    languageOf: (code: string) =>
+      languages.find((language) => language.code === code),
   }
 })
 
-const { format, resolveLocale, selectLanguage, t } = await import(
-  '../../src/shared/i18n'
-)
+const { format, resolveLocale, selectLanguage, t } =
+  await import('../../src/shared/i18n')
 const { normalizeSettings } = await import('../../src/shared/settings')
 
 const available = ['en', 'fr', 'pt_BR', 'zh_CN']
@@ -66,7 +66,9 @@ describe('format', () => {
   it('writes a dollar sign for $$ and nothing for a substitution that is not given', () => {
     expect(format({ message: 'Costs $$5' })).toBe('Costs $5')
     expect(
-      format({ message: 'a $X$', placeholders: { x: { content: '$2' } } }, ['1']),
+      format({ message: 'a $X$', placeholders: { x: { content: '$2' } } }, [
+        '1',
+      ]),
     ).toBe('a ')
   })
 })

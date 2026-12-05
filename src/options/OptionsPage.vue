@@ -11,7 +11,9 @@ const settings = useSettingsStore()
     <h1>{{ t('extName') }}</h1>
     <!-- The link of the current view gets aria-current="page" from the router. -->
     <nav :aria-label="t('options_navigation')">
-      <RouterLink :to="{ name: 'general' }">{{ t('options_title') }}</RouterLink>
+      <RouterLink :to="{ name: 'general' }">{{
+        t('options_title')
+      }}</RouterLink>
       <RouterLink :to="{ name: 'appearance' }">{{
         t('appearance_title')
       }}</RouterLink>

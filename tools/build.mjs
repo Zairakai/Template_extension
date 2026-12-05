@@ -3,13 +3,17 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
-const browsers = JSON.parse(readFileSync(new URL('../browsers.json', import.meta.url), 'utf8'))
+const browsers = JSON.parse(
+  readFileSync(new URL('../browsers.json', import.meta.url), 'utf8'),
+)
 const only = process.env.BROWSER
 const targets = only ? [only] : Object.keys(browsers)
 
 for (const target of targets) {
   if (!browsers[target]) {
-    throw new Error(`Unknown browser: ${target}. Known: ${Object.keys(browsers).join(', ')}`)
+    throw new Error(
+      `Unknown browser: ${target}. Known: ${Object.keys(browsers).join(', ')}`,
+    )
   }
 
   console.info(`Building for ${target}…`)

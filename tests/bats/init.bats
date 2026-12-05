@@ -148,15 +148,15 @@ print(json.load(open(sys.argv[1]))["contributors"][0])
 @test "the security policy has the e-mail of the maintainer as the private contact" {
   init HOST=gitlab REPOSITORY=group/demo-ext MAINTAINER_EMAIL=jane@example.test
   [ "$status" -eq 0 ]
-  grep -q '`jane@example.test`' "${COPY}/SECURITY.md"
+  grep -qF "\`jane@example.test\`" "${COPY}/SECURITY.md"
   grep -q '^\[issues\]: https://gitlab.com/group/demo-ext/-/issues$' "${COPY}/SECURITY.md"
-  ! grep -q "the-white-rabbits" "${COPY}/SECURITY.md"
+  run ! grep -q "the-white-rabbits" "${COPY}/SECURITY.md"
 }
 
 @test "without an e-mail, the security policy has no private contact row" {
   init HOST=none MAINTAINER_EMAIL=
   [ "$status" -eq 0 ]
-  ! grep -q "Email" "${COPY}/SECURITY.md"
+  run ! grep -q "Email" "${COPY}/SECURITY.md"
 }
 
 firefox_id() {
