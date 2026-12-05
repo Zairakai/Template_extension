@@ -53,6 +53,12 @@ The two hosts are not written the same, on purpose:
 
 The browser and its driver are fetched by Selenium Manager on both. What the tests check is the same.
 
+Since Chrome 137, the Chrome of a machine ignores `--load-extension`, which the tests use to load the build: the extension
+is then blocked (`ERR_BLOCKED_BY_CLIENT`) and every test waits for its limit. The tests need Chrome for Testing. Selenium
+Manager downloads it when no Chrome is installed (the GitLab image, a machine without Chrome); the GitHub runner has
+Chrome, so its job downloads Chrome for Testing and gives its path in `CHROME_BINARY`, which the tests use when it is
+set. The start of the tests fails at once, with the address of the page, when the extension is not loaded.
+
 ## The browsers
 
 `make browsers` lists the supported browsers, `make browser-remove ID=<id>` and `make browser-add ID=<id> LABEL="<label>" MANIFEST=manifests/<id>.json` change them.
