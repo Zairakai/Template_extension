@@ -78,6 +78,36 @@ function geckoId() {
   return manifest.browser_specific_settings.gecko.id
 }
 
+// Chrome for Testing: the Chrome of a machine ignores --load-extension since Chrome 137 (the extension is then blocked,
+// ERR_BLOCKED_BY_CLIENT). Without CHROME_BINARY, Selenium Manager takes the Chrome that is installed, and downloads
+// Chrome for Testing only when there is none; a runner that has Chrome gives the path of Chrome for Testing here.
+function chromeOptions(args) {
+  const options = new chrome.Options()
+    .addArguments(...args)
+    .excludeSwitches('disable-extensions')
+
+  if (process.env.CHROME_BINARY) {
+    options.setChromeBinaryPath(process.env.CHROME_BINARY)
+  } else {
+    options.setBrowserVersion('stable')
+  }
+
+  return options
+}
+
+// A browser that ignores --load-extension answers a page of the extension with an error page that counts as loaded, and
+// every test would then wait for its limit. The page tells where it is (getCurrentUrl gives the address that was asked).
+async function assertExtensionLoaded(driver, base) {
+  await driver.get(`${base}options/index.html`)
+
+  const url = await driver.executeScript('return location.href')
+
+  if (!url.startsWith(base)) {
+    await driver.quit()
+    throw new Error(`the extension is not loaded: the first page is ${url}`)
+  }
+}
+
 // Starts the browser with the extension loaded, and returns the driver and the base address of its pages.
 export async function launch() {
   const dir = buildDir()
@@ -129,16 +159,13 @@ export async function launch() {
           .build()
       : await new Builder()
           .forBrowser(Browser.CHROME)
-          // Chrome for Testing, downloaded by Selenium Manager: the Chrome of a machine can ignore --load-extension.
-          .setChromeOptions(
-            new chrome.Options()
-              .addArguments(...args)
-              .excludeSwitches('disable-extensions')
-              .setBrowserVersion('stable'),
-          )
+          .setChromeOptions(chromeOptions(args))
           .build()
+  const base = `chrome-extension://${chromiumId(dir)}/`
 
-  return { driver, base: `chrome-extension://${chromiumId(dir)}/` }
+  await assertExtensionLoaded(driver, base)
+
+  return { driver, base }
 }
 
 // Opens a page of the extension and waits until the page has drawn its content (the element `ready`).
