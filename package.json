@@ -56,6 +56,7 @@
     "test": "vitest run --config config/dev-tools/vitest.config.js"
   },
   "dependencies": {
+    "@zairakai/js-i18n": "latest",
     "@zairakai/mithril-scss": "latest",
     "@zairakai/vue-components": "latest",
     "pinia": "latest",

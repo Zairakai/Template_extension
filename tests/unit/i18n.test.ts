@@ -2,11 +2,8 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 
 // The module reads the API of the browser when it is loaded: the tests give it one.
-const browser = vi.hoisted(() => ({
-  getMessage: (name: string) => `browser:${name}`,
-}))
 vi.mock('../../src/shared/browser', () => ({
-  api: { i18n: browser, runtime: { getURL: (path: string) => path } },
+  api: { runtime: { getURL: (path: string) => path } },
 }))
 
 // The template has one language: the tests give it a second one, to see a text fall back to the default language.
@@ -24,7 +21,7 @@ vi.mock('../../src/locales/languages', () => {
   }
 })
 
-const { format, resolveLocale, selectLanguage, t } =
+const { resolveLocale, selectLanguage, t } =
   await import('../../src/shared/i18n')
 const { normalizeSettings } = await import('../../src/shared/settings')
 
@@ -54,64 +51,57 @@ describe('resolveLocale', () => {
   })
 })
 
-describe('format', () => {
-  it('fills a placeholder from the substitution it points at', () => {
-    const entry = {
-      message: 'Version $VERSION$',
-      placeholders: { version: { content: '$1' } },
-    }
-    expect(format(entry, ['1.2.3'])).toBe('Version 1.2.3')
-  })
-
-  it('writes a dollar sign for $$ and nothing for a substitution that is not given', () => {
-    expect(format({ message: 'Costs $$5' })).toBe('Costs $5')
-    expect(
-      format({ message: 'a $X$', placeholders: { x: { content: '$2' } } }, [
-        '1',
-      ]),
-    ).toBe('a ')
-  })
-})
+type Files = Record<string, Record<string, { message: string }>>
+const files: Files = {
+  en: {
+    options_title: { message: 'Settings' },
+    options_enabled: { message: 'Enabled' },
+    about_version: { message: 'Version :version' },
+    items: { message: '{0} No item | {1} One item | [2,*] :count items' },
+  },
+  fr: { options_title: { message: 'Réglages' } },
+}
+const read = async (code: string) => files[code]
 
 describe('t', () => {
-  it('ignores a language that the extension does not have', async () => {
-    await selectLanguage('xx', async () => ({
-      options_title: { message: 'Chosen' },
-    }))
-    expect(t('options_title')).toBe('browser:options_title')
+  it('gives the name of a message that no file has, so that a mistake is seen', async () => {
+    await selectLanguage('en', 'en', read)
+    expect(t('options_unknown')).toBe('options_unknown')
   })
 
-  it('lets the browser answer on "auto"', async () => {
-    await selectLanguage('auto')
-    expect(t('options_title')).toBe('browser:options_title')
+  it('gives the name before any language is read, and for a language the extension does not have', async () => {
+    await selectLanguage('xx', 'en', read)
+    expect(t('options_title')).toBe('options_title')
   })
 
   it('reads the language that the setting chose', async () => {
-    await selectLanguage('en', async () => ({
-      options_title: { message: 'Chosen' },
-    }))
-    expect(t('options_title')).toBe('Chosen')
-  })
-
-  it('shows a message that the chosen language lacks in the default language, not in the one of the browser', async () => {
-    const files: Record<string, Record<string, { message: string }>> = {
-      fr: { options_title: { message: 'Réglages' } },
-      en: {
-        options_title: { message: 'Settings' },
-        options_enabled: { message: 'Enabled' },
-      },
-    }
-    await selectLanguage('fr', async (code) => files[code])
+    await selectLanguage('fr', 'en', read)
     expect(t('options_title')).toBe('Réglages')
-    expect(t('options_enabled')).toBe('Enabled')
-    expect(t('options_unknown')).toBe('browser:options_unknown')
   })
 
-  it('goes back to the browser when the file cannot be read', async () => {
-    await selectLanguage('en', async () => {
+  it('follows the browser on "auto"', async () => {
+    await selectLanguage('auto', 'fr-CA', read)
+    expect(t('options_title')).toBe('Réglages')
+  })
+
+  it('shows a message that the chosen language lacks in the default language', async () => {
+    await selectLanguage('fr', 'en', read)
+    expect(t('options_enabled')).toBe('Enabled')
+  })
+
+  it('fills a replacement and chooses the form of a count', async () => {
+    await selectLanguage('en', 'en', read)
+    expect(t('about_version', { version: '1.2.3' })).toBe('Version 1.2.3')
+    expect(t('items', 0)).toBe('No item')
+    expect(t('items', 1)).toBe('One item')
+    expect(t('items', 5)).toBe('5 items')
+  })
+
+  it('leaves the page without texts when the file cannot be read', async () => {
+    await selectLanguage('en', 'en', async () => {
       throw new Error('offline')
     })
-    expect(t('options_title')).toBe('browser:options_title')
+    expect(t('options_title')).toBe('options_title')
   })
 })
 
