@@ -13,6 +13,7 @@ vi.mock('../../src/locales/languages', () => {
     { code: 'en', name: 'English', dir: 'ltr', reviewed: true },
     { code: 'fr', name: 'Français', dir: 'ltr', reviewed: false },
   ]
+
   return {
     LANGUAGES: languages,
     DEFAULT_LOCALE: 'en',

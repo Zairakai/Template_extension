@@ -78,6 +78,7 @@ export async function selectLanguage(
 
   if (!languageOf(code)) {
     translator.value = null
+
     return
   }
 
@@ -95,6 +96,7 @@ export async function selectLanguage(
 
 async function readMessages(code: string): Promise<Messages> {
   const response = await fetch(api.runtime.getURL(`locales/${code}.json`))
+
   return (await response.json()) as Messages
 }
 

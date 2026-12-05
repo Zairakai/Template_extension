@@ -19,6 +19,7 @@ function fakeRoot() {
       },
     },
   }
+
   return { root, attributes, properties }
 }
 

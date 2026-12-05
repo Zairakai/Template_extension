@@ -29,6 +29,7 @@ const unreviewed = computed(() => {
   const language = languageOf(
     resolveLocale(settings.locale, api.i18n.getUILanguage()),
   )
+
   return language && !language.reviewed ? language : null
 })
 

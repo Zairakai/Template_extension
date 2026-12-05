@@ -74,6 +74,7 @@ function locales(): Plugin {
 // background is a script that keeps its own name, because the manifest points at it.
 export default defineConfig(() => {
   const browser = process.env.BROWSER ?? 'chromium'
+
   return {
     root: 'src',
     base: './',

@@ -11,6 +11,7 @@ export function translationReportUrl(code: string): string {
     title: `[Translation] ${code}`,
     language: code,
   })
+
   return `${TRANSLATION_REPOSITORY}/issues/new?${query.toString()}`
 }
 
