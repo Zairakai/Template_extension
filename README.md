@@ -11,7 +11,7 @@ Template of a new browser extension: Vite, Vue 3 and TypeScript, one build per b
 <summary>Start a new extension from this template</summary>
 
 1. Copy this folder, then run `bash scripts/init.sh`. It asks for the slug, the name, the description, the maintainer (the creator of the extension: the author of `package.json` and a line of the `LICENSE`, the author of the template stays a contributor), the browsers to support (for Firefox, the domain of its add-on id), the host and the repository. It replaces the placeholders, removes the browsers that are not wanted, installs in Docker and publishes the files of dev-tools.
-2. Replace the banner and the icon in `assets/` and add the icons of the extension in `public/icons/`.
+2. Replace the banner and the icon in `assets/`, and the icons of the extension in `public/icons/` (`icon-16.png`, `icon-32.png`, `icon-48.png` and `icon-128.png`, the sizes that the manifest declares: the template's own icon is there until then).
 3. Fill in the README below, and write the pages in `src/`.
 
 </details>
