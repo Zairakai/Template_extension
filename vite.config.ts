@@ -2,6 +2,7 @@ import vue from '@vitejs/plugin-vue'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { type Plugin, defineConfig } from 'vite'
+import { checkLocales, localeCodes, shippedMessages } from './tools/locales.mjs'
 import { buildManifest } from './tools/manifest.mjs'
 
 const read = (file: string) => JSON.parse(readFileSync(resolve(import.meta.dirname, file), 'utf8'))
@@ -22,6 +23,39 @@ function manifest(browser: string): Plugin {
   }
 }
 
+// Checks the languages (tools/locales.mjs) and writes dist/<browser>/_locales/<code>/messages.json, without the descriptions.
+function locales(): Plugin {
+  const root = import.meta.dirname
+
+  return {
+    name: 'extension-locales',
+    buildStart() {
+      const { errors, warnings, files } = checkLocales(root)
+
+      for (const file of files) {
+        this.addWatchFile(file)
+      }
+
+      for (const warning of warnings) {
+        this.warn(warning)
+      }
+
+      if (errors.length > 0) {
+        this.error(`The languages are not right:\n  ${errors.join('\n  ')}`)
+      }
+    },
+    generateBundle() {
+      for (const code of localeCodes(root)) {
+        this.emitFile({
+          type: 'asset',
+          fileName: `_locales/${code}/messages.json`,
+          source: shippedMessages(root, code),
+        })
+      }
+    },
+  }
+}
+
 // One build per browser (tools/build.mjs sets BROWSER). The pages are the index.html of the folders of src/, the
 // background is a script that keeps its own name, because the manifest points at it.
 export default defineConfig(() => {
@@ -30,7 +64,7 @@ export default defineConfig(() => {
     root: 'src',
     base: './',
     publicDir: resolve(import.meta.dirname, 'public'),
-    plugins: [vue(), manifest(browser)],
+    plugins: [vue(), manifest(browser), locales()],
     build: {
       outDir: resolve(import.meta.dirname, 'dist', browser),
       emptyOutDir: true,

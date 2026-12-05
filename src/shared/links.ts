@@ -17,7 +17,7 @@ export function translationReportUrl(code: string): string {
 // The file of the texts of a language, open for editing: a person who speaks the language corrects it there and proposes
 // the change.
 export const translationFileUrl = (code: string): string =>
-  `${TRANSLATION_REPOSITORY}/edit/main/public/_locales/${code}/messages.json`
+  `${TRANSLATION_REPOSITORY}/edit/main/src/locales/${code}/messages.json`
 
 // The address of the repository of the extension, set by scripts/init.sh. It is empty when the extension has no
 // repository: the About view then shows no link to it.

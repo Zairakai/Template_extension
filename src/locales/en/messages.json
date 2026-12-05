@@ -62,9 +62,6 @@
   "about_licence": {
     "message": "MIT licence"
   },
-  "about_footer": {
-    "message": "Version and licence"
-  },
   "debug_title": {
     "message": "Debug log"
   },

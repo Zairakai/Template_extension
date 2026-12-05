@@ -53,7 +53,7 @@ Everything runs in the Node image through `make`, never on the host.
 | `src/background` | The background script. Remove it, with its entry in `vite.config.ts`, if there is none. |
 | `src/stores` | The Pinia stores: the live state of a page, shared between its components. |
 | `src/shared` | The start of a page (`bootstrap.ts`), the extension API, the storage, the translations, the list of the themes and the debug log. |
-| `public/_locales` | The texts, one folder per language in the format of the browsers (`messages.json`), also the name and the description of the extension. `src/locales` holds the list of the languages. A language is a folder and a line: see the [HOWTO](HOWTO.md#the-languages). |
+| `src/locales` | The texts, one folder per language in the format of the browsers (`messages.json`), also the name and the description of the extension, and the list of the languages. The build checks them and writes `_locales/` in the extension. A language is a folder and a line: see the [HOWTO](HOWTO.md#the-languages). |
 | `src/styles` | The base of the style and of the accessibility of the pages, and the themes (see the [HOWTO](HOWTO.md#the-themes)). |
 | `tools` | The build, the zips and the list of browsers. |
 | `tests` | `unit` (Vitest) and `e2e` (a real browser, with axe). |

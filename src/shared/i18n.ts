@@ -7,7 +7,7 @@ import {
 import { api } from './browser'
 import type { Settings } from './settings'
 
-// The messages are those of chrome.i18n (public/_locales). On "auto" the browser answers; a language chosen in the
+// The messages are those of chrome.i18n (src/locales). On "auto" the browser answers; a language chosen in the
 // settings is what it cannot do, so its file is read here (HOWTO.md#the-languages).
 export interface Message {
   message: string
@@ -83,7 +83,12 @@ export async function selectLanguage(
     return
   }
   try {
-    chosen.value = await fetchMessages(setting)
+    const messages = await fetchMessages(setting)
+    // A text that the language does not have is shown in the default language, not in the one of the browser.
+    const fallback = setting === DEFAULT_LOCALE
+      ? {}
+      : await fetchMessages(DEFAULT_LOCALE).catch(() => ({}))
+    chosen.value = { ...fallback, ...messages }
   } catch {
     chosen.value = null
   }

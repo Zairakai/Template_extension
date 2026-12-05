@@ -1,4 +1,4 @@
-// The languages of the extension, one folder in public/_locales for each: see HOWTO.md#the-languages.
+// The languages of the extension, one folder in src/locales for each: see HOWTO.md#the-languages.
 // `reviewed` is false for a translation that no person who speaks the language has checked; the page says so.
 export interface Language {
   code: string

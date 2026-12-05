@@ -22,7 +22,7 @@ describe('links', () => {
 
   it('opens the file of the language for editing', () => {
     expect(translationFileUrl('pt_BR')).toBe(
-      `${TRANSLATION_REPOSITORY}/edit/main/public/_locales/pt_BR/messages.json`,
+      `${TRANSLATION_REPOSITORY}/edit/main/src/locales/pt_BR/messages.json`,
     )
   })
 })

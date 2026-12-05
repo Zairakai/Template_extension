@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 
 // The module reads the API of the browser when it is loaded: the tests give it one.
@@ -9,16 +9,29 @@ vi.mock('../../src/shared/browser', () => ({
   api: { i18n: browser, runtime: { getURL: (path: string) => path } },
 }))
 
+// The template has one language: the tests give it a second one, to see a text fall back to the default language.
+vi.mock('../../src/locales/languages', () => {
+  const languages = [
+    { code: 'en', name: 'English', dir: 'ltr', reviewed: true },
+    { code: 'fr', name: 'Français', dir: 'ltr', reviewed: false },
+  ]
+  return {
+    LANGUAGES: languages,
+    DEFAULT_LOCALE: 'en',
+    LANGUAGE_CODES: languages.map((language) => language.code),
+    languageOf: (code: string) => languages.find((language) => language.code === code),
+  }
+})
+
 const { format, resolveLocale, selectLanguage, t } = await import(
   '../../src/shared/i18n'
 )
-const { LANGUAGE_CODES } = await import('../../src/locales/languages')
 const { normalizeSettings } = await import('../../src/shared/settings')
 
 const available = ['en', 'fr', 'pt_BR', 'zh_CN']
 
 type Entry = { message: string; placeholders?: Record<string, unknown> }
-const folder = new URL('../../public/_locales/', import.meta.url)
+const folder = new URL('../../src/locales/', import.meta.url)
 const messages = (code: string) =>
   JSON.parse(
     readFileSync(new URL(`${code}/messages.json`, folder), 'utf8'),
@@ -71,12 +84,25 @@ describe('t', () => {
     expect(t('options_title')).toBe('browser:options_title')
   })
 
-  it('reads the language that the setting chose, and the browser answers for a message it does not have', async () => {
+  it('reads the language that the setting chose', async () => {
     await selectLanguage('en', async () => ({
       options_title: { message: 'Chosen' },
     }))
     expect(t('options_title')).toBe('Chosen')
-    expect(t('options_enabled')).toBe('browser:options_enabled')
+  })
+
+  it('shows a message that the chosen language lacks in the default language, not in the one of the browser', async () => {
+    const files: Record<string, Record<string, { message: string }>> = {
+      fr: { options_title: { message: 'Réglages' } },
+      en: {
+        options_title: { message: 'Settings' },
+        options_enabled: { message: 'Enabled' },
+      },
+    }
+    await selectLanguage('fr', async (code) => files[code])
+    expect(t('options_title')).toBe('Réglages')
+    expect(t('options_enabled')).toBe('Enabled')
+    expect(t('options_unknown')).toBe('browser:options_unknown')
   })
 
   it('goes back to the browser when the file cannot be read', async () => {
@@ -95,29 +121,6 @@ describe('settings', () => {
 })
 
 describe('the messages of the extension', () => {
-  const codes = readdirSync(folder)
-
-  it('are a folder for every language of the list, and none outside it', () => {
-    expect([...codes].sort()).toEqual([...LANGUAGE_CODES].sort())
-  })
-
-  it('have the default language complete, as the manifest asks', () => {
-    const reference = Object.keys(messages('en'))
-    for (const code of codes) {
-      for (const name of Object.keys(messages(code))) {
-        expect(reference, `${code}: ${name}`).toContain(name)
-      }
-    }
-  })
-
-  it('use names that the browsers accept (A-Z, a-z, 0-9, _ and @)', () => {
-    for (const code of codes) {
-      for (const name of Object.keys(messages(code))) {
-        expect(name, `${code}: ${name}`).toMatch(/^[A-Za-z0-9_@]+$/)
-      }
-    }
-  })
-
   it('name every theme', () => {
     return import('../../src/shared/themes').then(({ THEMES }) => {
       for (const { id } of THEMES) {
