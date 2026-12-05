@@ -2,7 +2,12 @@ import vue from '@vitejs/plugin-vue'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { type Plugin, defineConfig } from 'vite'
-import { checkLocales, localeCodes, shippedMessages } from './tools/locales.mjs'
+import {
+  browserMessages,
+  checkLocales,
+  localeCodes,
+  shippedMessages,
+} from './tools/locales.mjs'
 import { buildManifest } from './tools/manifest.mjs'
 
 const read = (file: string) =>
@@ -26,7 +31,8 @@ function manifest(browser: string): Plugin {
   }
 }
 
-// Checks the languages (tools/locales.mjs) and writes dist/<browser>/_locales/<code>/messages.json, without the descriptions.
+// Checks the languages (tools/locales.mjs), writes dist/<browser>/locales/<code>.json for the pages and
+// _locales/<code>/messages.json for the browser (the name and the description of the extension).
 function locales(): Plugin {
   const root = import.meta.dirname
 
@@ -51,8 +57,13 @@ function locales(): Plugin {
       for (const code of localeCodes(root)) {
         this.emitFile({
           type: 'asset',
-          fileName: `_locales/${code}/messages.json`,
+          fileName: `locales/${code}.json`,
           source: shippedMessages(root, code),
+        })
+        this.emitFile({
+          type: 'asset',
+          fileName: `_locales/${code}/messages.json`,
+          source: browserMessages(root, code),
         })
       }
     },

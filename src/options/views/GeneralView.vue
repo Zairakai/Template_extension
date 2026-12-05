@@ -18,7 +18,7 @@ const status = ref('')
 // choose. Each language is named in its own language, whatever the language of the page.
 const choosable = LANGUAGES.length > 1
 const languages = computed(() => ({
-  auto: t('options_languageAuto'),
+  auto: t('options.languageAuto'),
   ...Object.fromEntries(
     LANGUAGES.map((language) => [language.code, language.name]),
   ),
@@ -36,44 +36,44 @@ const unreviewed = computed(() => {
 watch(
   () => [settings.enabled, settings.locale, settings.debug],
   () => {
-    status.value = t('options_saved')
+    status.value = t('options.saved')
   },
 )
 </script>
 
 <template>
-  <h2>{{ t('options_title') }}</h2>
+  <h2>{{ t('options.title') }}</h2>
   <div class="setting">
     <FormSwitch
       v-model="settings.enabled"
       name="enabled"
-      :label="t('options_enabled')"
+      :label="t('options.enabled')"
     />
-    <p class="hint">{{ t('options_enabledHelp') }}</p>
+    <p class="hint">{{ t('options.enabledHelp') }}</p>
   </div>
   <div v-if="choosable" class="setting">
     <FormSelect
       v-model="settings.locale"
       id="locale"
       name="locale"
-      :label="t('options_language')"
+      :label="t('options.language')"
       :options="languages"
     />
     <p v-if="unreviewed" id="language-unreviewed" class="hint">
-      {{ t('options_languageUnreviewed') }}
+      {{ t('options.languageUnreviewed') }}
       <template v-if="TRANSLATION_REPOSITORY">
         <a
           :href="translationReportUrl(unreviewed.code)"
           target="_blank"
           rel="noopener"
-          >{{ t('options_languageReport') }}</a
+          >{{ t('options.languageReport') }}</a
         >
         ·
         <a
           :href="translationFileUrl(unreviewed.code)"
           target="_blank"
           rel="noopener"
-          >{{ t('options_languageEdit') }}</a
+          >{{ t('options.languageEdit') }}</a
         >
       </template>
     </p>
@@ -82,9 +82,9 @@ watch(
     <FormSwitch
       v-model="settings.debug"
       name="debug"
-      :label="t('options_debug')"
+      :label="t('options.debug')"
     />
-    <p class="hint">{{ t('options_debugHelp') }}</p>
+    <p class="hint">{{ t('options.debugHelp') }}</p>
   </div>
   <!-- Read by a screen reader when a setting is saved. -->
   <p class="visually-hidden" role="status" aria-live="polite">{{ status }}</p>

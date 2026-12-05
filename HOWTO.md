@@ -1,6 +1,6 @@
 # HOWTO
 
-How to work on {{EXTENSION_NAME}}: run it, test it, and send it to the stores. The overview is in the [README](README.md).
+How to work on Test Extension: run it, test it, and send it to the stores. The overview is in the [README](README.md).
 
 ## Run it
 
@@ -60,50 +60,59 @@ The build, the zips and the CI follow `browsers.json`.
 
 ## The languages
 
-The texts follow the way of the browsers ([chrome.i18n](https://developer.chrome.com/docs/extensions/reference/api/i18n)):
-one folder for each language, `_locales/<code>/messages.json`, and `"default_locale": "en"` in the manifest. The texts are
-sources like the rest, in `src/locales/<code>/messages.json`: the build checks them and writes `_locales/` in the
-extension, the place where the browsers want it, with the files on one line and without the `description` fields (they
-are for the translators). The
-name and the description of the extension are messages too (`extName`, `extDescription`, written as `__MSG_extName__` in
-`manifests/base.json`), so a store shows them in the language of the person. The code of a folder is the one of the
-browsers, with an underscore (`en_GB`, `pt_BR`, `zh_CN`), and a name of message is made of letters, digits, `_` and `@`.
+The texts are sources like the rest: one nested file for each language, `src/locales/<code>.json`, with the texts grouped
+by page or by theme.
+
+```json
+{ "about": { "links": "Links", "profiles": "Profiles" } }
+```
+
+The pages read a text by its path: `t('about.links')`. The build checks the files and writes them twice, where each reader
+wants them:
+
+- `locales/<code>.json` for the pages: the same nested file, on one line;
+- `_locales/<code>/messages.json` for the browser ([chrome.i18n](https://developer.chrome.com/docs/extensions/reference/api/i18n)),
+  with only the texts that the manifest names: the browsers want that flat format, with `"default_locale": "en"` in the
+  manifest. The name and the description of the extension are texts too (`ext.name` and `ext.description`, written as
+  `__MSG_ext_name__` and `__MSG_ext_description__` in `manifests/base.json`: the path, with `_` between its parts), so a
+  store shows them in the language of the person.
+
+A name is made of letters, digits, `_`, `@` and `-`. The code of a file is the one of the browsers, with an underscore
+(`en_GB`, `pt_BR`, `zh_CN`).
 
 The template has English, the language of the stores: an extension that is published has one language, and gets the
 others when somebody translates it.
 
-- **Translator**: the pages read the texts with `t('name')` from `src/shared/i18n.ts`, which is
+- **Translator**: the pages read the texts with `t('path')` from `src/shared/i18n.ts`, which is
   [`@zairakai/js-i18n`](https://www.npmjs.com/package/@zairakai/js-i18n) over the files above: a replacement is written
-  `:name` in the text (`t('about_version', { version })`), and a count picks a form
-  (`{0} none | {1} one | [2,*] :count`, `t('items', 3)`). A name that no file has gives the name itself.
+  `:name` in the text (`t('about.version', { version })`), and a count picks a form
+  (`{0} none | {1} one | [2,*] :count`, `t('items', 3)`). A path that no file has gives the path itself.
 - **Detection**: with the setting on "Follow the browser", the language is the closest one to the one of the browser's
   interface (the code, then the language without the region, then the default one).
 - **Choice**: the browser cannot change language while the extension runs, and a browser that is not set up well would
   impose its language. So the setting (Settings, Language) lists the languages of the extension, and the page changes at
-  once, without a reload: the file of the chosen language is read, and a message that it lacks is shown in the default
-  language. The
-  setting is shown as soon as there are two languages. The page follows with its `lang` and `dir` attributes and a notice
-  for a translation that nobody who speaks the language has checked.
+  once, without a reload: the file of the chosen language is read, and a text that it lacks is shown in the default
+  language. The setting is shown as soon as there are two languages. The page follows with its `lang` and `dir`
+  attributes and a notice for a translation that nobody who speaks the language has checked.
 
 Adding a language is two things, nothing else:
 
-1. a folder in `src/locales`, named with the code of the language, with a `messages.json` (copy the one of `en`);
+1. a file in `src/locales`, named with the code of the language (copy the one of `en`);
 2. a line in `src/locales/languages.ts`: the code, the name in its own language, the direction (`ltr` or `rtl`) and
    `reviewed` (`false` until a person who speaks the language has checked the texts).
 
 The build checks the languages (`tools/locales.mjs`) and stops with the list of what is wrong:
 
-- every language of the list has a folder and every folder is in the list;
-- the names are the ones the browsers accept, each message has its `message`, and a `$NAME$` has its placeholder (the replacements of the pages are `:name`, not checked);
-- no language has a message that the default one does not have, and the code asks for no message that the default
-  language lacks;
-- every message of the default language is used (by `t('name')`, `__MSG_name__` or a name built like
-  `` `appearance_${key}` ``), so that no text ships for nothing.
+- every language of the list has a file and every file is in the list;
+- the files are valid JSON, made of groups and texts, with allowed names;
+- no language has a text that the default one does not have, and the code and the manifest ask for no text that the
+  default language lacks;
+- every text of the default language is used (by `t('path')`, `__MSG_name__` or a path built like
+  `` `appearance.${key}` ``), so that no text ships for nothing.
 
-A language that lacks some messages is not an error: the build warns and lists them, and the extension shows them in the
-default language. The notice links to
-the form of a translation issue and to the file on GitHub: `scripts/init.sh` sets the address of the repository
-(`TRANSLATION_URL`) when the project is on GitHub, and the notice has no link otherwise.
+A language that lacks some texts is not an error: the build warns and lists them, and the extension shows them in the
+default language. The notice links to the form of a translation issue and to the file on GitHub: `scripts/init.sh` sets
+the address of the repository (`TRANSLATION_URL`) when the project is on GitHub, and the notice has no link otherwise.
 
 ## The themes
 
@@ -111,7 +120,7 @@ Light and dark come with `@zairakai/mithril-scss`. A theme is built on one of th
 changes, so adding one is small:
 
 1. a line in `src/shared/themes.ts`: the `id` and the `base` (`light` or `dark`);
-2. its name in `src/locales/<language>/messages.json`: `appearance_theme_<id>`;
+2. its name in `src/locales/<language>.json`: `appearance.theme.<id>`;
 3. a call of the `theme` mixin in `src/styles/_themes.scss`, with the tokens that change (`primary`, `surface`...).
 
 The page carries `data-theme` (the base) and `data-skin` (the theme). The choice in Settings, Appearance lists the themes

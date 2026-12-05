@@ -7,7 +7,7 @@ const settings = useSettingsStore()
 
 <template>
   <main>
-    <h1>{{ t('extName') }}</h1>
-    <p>{{ settings.enabled ? t('options_enabled') : '' }}</p>
+    <h1>{{ t('ext.name') }}</h1>
+    <p>{{ settings.enabled ? t('options.enabled') : '' }}</p>
   </main>
 </template>

@@ -14,17 +14,17 @@ const links = computed(() => {
   }
 
   return [
-    ['source', t('about_source'), REPOSITORY],
-    ['issues', t('about_issues'), `${REPOSITORY}/issues`],
-    ['privacy', t('about_privacy'), `${REPOSITORY}/blob/main/PRIVACY.md`],
+    ['source', t('about.source'), REPOSITORY],
+    ['issues', t('about.issues'), `${REPOSITORY}/issues`],
+    ['privacy', t('about.privacy'), `${REPOSITORY}/blob/main/PRIVACY.md`],
   ] as const
 })
 </script>
 
 <template>
-  <h2>{{ t('options_about') }}</h2>
-  <p>{{ t('about_text') }}</p>
-  <ul v-if="links.length > 0" class="badges" :aria-label="t('about_project')">
+  <h2>{{ t('options.about') }}</h2>
+  <p>{{ t('about.text') }}</p>
+  <ul v-if="links.length > 0" class="badges" :aria-label="t('about.project')">
     <li v-for="[kind, label, url] in links" :key="kind">
       <a
         :class="`badge-link badge-link-${kind}`"
@@ -36,6 +36,6 @@ const links = computed(() => {
     </li>
   </ul>
   <p class="hint">
-    {{ t('about_version', { version }) }} · {{ t('about_licence') }}
+    {{ t('about.version', { version }) }} · {{ t('about.licence') }}
   </p>
 </template>

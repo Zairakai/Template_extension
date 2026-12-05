@@ -17,10 +17,7 @@ const settings = useSettingsStore()
 // The options of a list: the value, and its name in the language of the page.
 const named = (group: string, values: readonly string[]) =>
   Object.fromEntries(
-    values.map((value) => [
-      value,
-      t(`appearance_${group}_${value.replaceAll('-', '_')}`),
-    ]),
+    values.map((value) => [value, t(`appearance.${group}.${value}`)]),
   )
 
 const themes = computed(() =>
@@ -53,14 +50,14 @@ const scale = computed({
 </script>
 
 <template>
-  <h2>{{ t('appearance_title') }}</h2>
-  <p>{{ t('appearance_help') }}</p>
+  <h2>{{ t('appearance.title') }}</h2>
+  <p>{{ t('appearance.help') }}</p>
   <div class="setting">
     <FormSelect
       v-model="settings.theme"
       id="theme"
       name="theme"
-      :label="t('appearance_themeLabel')"
+      :label="t('appearance.themeLabel')"
       :options="themes"
     />
   </div>
@@ -69,7 +66,7 @@ const scale = computed({
       v-model="settings.vision"
       id="vision"
       name="vision"
-      :label="t('appearance_visionLabel')"
+      :label="t('appearance.visionLabel')"
       :options="visions"
     />
   </div>
@@ -78,7 +75,7 @@ const scale = computed({
       v-model="settings.contrast"
       id="contrast"
       name="contrast"
-      :label="t('appearance_contrastLabel')"
+      :label="t('appearance.contrastLabel')"
       :options="contrasts"
     />
   </div>
@@ -87,7 +84,7 @@ const scale = computed({
       v-model="settings.motion"
       id="motion"
       name="motion"
-      :label="t('appearance_motionLabel')"
+      :label="t('appearance.motionLabel')"
       :options="motions"
     />
   </div>
@@ -96,7 +93,7 @@ const scale = computed({
       v-model="scale"
       id="textScale"
       name="textScale"
-      :label="t('appearance_scaleLabel')"
+      :label="t('appearance.scaleLabel')"
       :options="scales"
     />
   </div>
@@ -105,31 +102,31 @@ const scale = computed({
       v-model="settings.textSpacing"
       id="textSpacing"
       name="textSpacing"
-      :label="t('appearance_spacingLabel')"
+      :label="t('appearance.spacingLabel')"
       :options="spacings"
     />
   </div>
   <section class="preview" aria-labelledby="preview-title">
-    <h3 id="preview-title">{{ t('appearance_previewTitle') }}</h3>
-    <p class="hint">{{ t('appearance_previewHelp') }}</p>
-    <p>{{ t('appearance_previewText') }}</p>
+    <h3 id="preview-title">{{ t('appearance.previewTitle') }}</h3>
+    <p class="hint">{{ t('appearance.previewHelp') }}</p>
+    <p>{{ t('appearance.previewText') }}</p>
     <!-- A sample of the controls: inert, so that none of them is a stop of the keyboard or a link that leads away. -->
     <p class="preview-actions" inert>
-      <a href="#preview-title">{{ t('appearance_previewLink') }}</a>
+      <a href="#preview-title">{{ t('appearance.previewLink') }}</a>
       <button type="button" class="preview-main">
-        {{ t('appearance_previewPrimary') }}
+        {{ t('appearance.previewPrimary') }}
       </button>
-      <button type="button">{{ t('appearance_previewSecondary') }}</button>
+      <button type="button">{{ t('appearance.previewSecondary') }}</button>
     </p>
     <!-- The state is told by a symbol and a word, never by the colour alone. -->
-    <ul class="palette" :aria-label="t('appearance_palette')">
+    <ul class="palette" :aria-label="t('appearance.palette')">
       <li
         v-for="[key, symbol] in states"
         :key="key"
         :class="`chip state-${key}`"
       >
         <span class="symbol" aria-hidden="true">{{ symbol }}</span>
-        {{ t(`appearance_${key}`) }}
+        {{ t(`appearance.${key}`) }}
       </li>
     </ul>
     <div class="notices">
@@ -140,8 +137,8 @@ const scale = computed({
       >
         <span class="symbol" aria-hidden="true">{{ symbol }}</span>
         <span>
-          <strong>{{ t(`appearance_${key}`) }}.</strong>
-          {{ t(`appearance_${key}Text`) }}
+          <strong>{{ t(`appearance.${key}`) }}.</strong>
+          {{ t(`appearance.${key}Text`) }}
         </span>
       </p>
     </div>

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
+import type { Messages } from '../../src/shared/i18n'
 
 // The module reads the API of the browser when it is loaded: the tests give it one.
 vi.mock('../../src/shared/browser', () => ({
@@ -27,12 +28,9 @@ const { normalizeSettings } = await import('../../src/shared/settings')
 
 const available = ['en', 'fr', 'pt_BR', 'zh_CN']
 
-type Entry = { message: string; placeholders?: Record<string, unknown> }
 const folder = new URL('../../src/locales/', import.meta.url)
 const messages = (code: string) =>
-  JSON.parse(
-    readFileSync(new URL(`${code}/messages.json`, folder), 'utf8'),
-  ) as Record<string, Entry>
+  JSON.parse(readFileSync(new URL(`${code}.json`, folder), 'utf8')) as Messages
 
 describe('resolveLocale', () => {
   it('uses the language of the setting when it is chosen', () => {
@@ -51,47 +49,45 @@ describe('resolveLocale', () => {
   })
 })
 
-type Files = Record<string, Record<string, { message: string }>>
-const files: Files = {
+const files: Record<string, Messages> = {
   en: {
-    options_title: { message: 'Settings' },
-    options_enabled: { message: 'Enabled' },
-    about_version: { message: 'Version :version' },
-    items: { message: '{0} No item | {1} One item | [2,*] :count items' },
+    options: { title: 'Settings', enabled: 'Enabled' },
+    about: { version: 'Version :version' },
+    items: '{0} No item | {1} One item | [2,*] :count items',
   },
-  fr: { options_title: { message: 'Réglages' } },
+  fr: { options: { title: 'Réglages' } },
 }
 const read = async (code: string) => files[code]
 
 describe('t', () => {
   it('gives the name of a message that no file has, so that a mistake is seen', async () => {
     await selectLanguage('en', 'en', read)
-    expect(t('options_unknown')).toBe('options_unknown')
+    expect(t('options.unknown')).toBe('options.unknown')
   })
 
   it('gives the name before any language is read, and for a language the extension does not have', async () => {
     await selectLanguage('xx', 'en', read)
-    expect(t('options_title')).toBe('options_title')
+    expect(t('options.title')).toBe('options.title')
   })
 
   it('reads the language that the setting chose', async () => {
     await selectLanguage('fr', 'en', read)
-    expect(t('options_title')).toBe('Réglages')
+    expect(t('options.title')).toBe('Réglages')
   })
 
   it('follows the browser on "auto"', async () => {
     await selectLanguage('auto', 'fr-CA', read)
-    expect(t('options_title')).toBe('Réglages')
+    expect(t('options.title')).toBe('Réglages')
   })
 
   it('shows a message that the chosen language lacks in the default language', async () => {
     await selectLanguage('fr', 'en', read)
-    expect(t('options_enabled')).toBe('Enabled')
+    expect(t('options.enabled')).toBe('Enabled')
   })
 
   it('fills a replacement and chooses the form of a count', async () => {
     await selectLanguage('en', 'en', read)
-    expect(t('about_version', { version: '1.2.3' })).toBe('Version 1.2.3')
+    expect(t('about.version', { version: '1.2.3' })).toBe('Version 1.2.3')
     expect(t('items', 0)).toBe('No item')
     expect(t('items', 1)).toBe('One item')
     expect(t('items', 5)).toBe('5 items')
@@ -101,7 +97,7 @@ describe('t', () => {
     await selectLanguage('en', 'en', async () => {
       throw new Error('offline')
     })
-    expect(t('options_title')).toBe('options_title')
+    expect(t('options.title')).toBe('options.title')
   })
 })
 
@@ -116,7 +112,7 @@ describe('the messages of the extension', () => {
   it('name every theme', () => {
     return import('../../src/shared/themes').then(({ THEMES }) => {
       for (const { id } of THEMES) {
-        expect(messages('en'), id).toHaveProperty(`appearance_theme_${id}`)
+        expect(messages('en').appearance, id).toHaveProperty(`theme.${id}`)
       }
     })
   })

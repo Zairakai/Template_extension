@@ -8,20 +8,20 @@ const settings = useSettingsStore()
 
 <template>
   <header>
-    <h1>{{ t('extName') }}</h1>
+    <h1>{{ t('ext.name') }}</h1>
     <!-- The link of the current view gets aria-current="page" from the router. -->
-    <nav :aria-label="t('options_navigation')">
+    <nav :aria-label="t('options.navigation')">
       <RouterLink :to="{ name: 'general' }">{{
-        t('options_title')
+        t('options.title')
       }}</RouterLink>
       <RouterLink :to="{ name: 'appearance' }">{{
-        t('appearance_title')
+        t('appearance.title')
       }}</RouterLink>
       <!-- The log is a tool of the developer: its view is there when the log is turned on. -->
       <RouterLink v-if="settings.debug" :to="{ name: 'debug' }">{{
-        t('debug_title')
+        t('debug.title')
       }}</RouterLink>
-      <RouterLink :to="{ name: 'about' }">{{ t('options_about') }}</RouterLink>
+      <RouterLink :to="{ name: 'about' }">{{ t('options.about') }}</RouterLink>
     </nav>
   </header>
   <main id="main" tabindex="-1">

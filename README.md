@@ -22,12 +22,12 @@ The README of the new extension starts below the line: `init.sh` removes everyth
 <!-- template:end -->
 
 <p align="center">
-  <img src="assets/banner.png" width="720" alt="{{EXTENSION_NAME}}: {{EXTENSION_DESCRIPTION}}" />
+  <img src="assets/banner.png" width="720" alt="Test Extension: A test extension" />
 </p>
 
-# {{EXTENSION_NAME}}
+# Test Extension
 
-{{EXTENSION_DESCRIPTION}}
+A test extension
 
 ## Browsers
 
@@ -53,7 +53,7 @@ Everything runs in the Node image through `make`, never on the host.
 | `src/background` | The background script. Remove it, with its entry in `vite.config.ts`, if there is none. |
 | `src/stores` | The Pinia stores: the live state of a page, shared between its components. |
 | `src/shared` | The start of a page (`bootstrap.ts`), the extension API, the storage, the translations, the list of the themes and the debug log. |
-| `src/locales` | The texts, one folder per language in the format of the browsers (`messages.json`), also the name and the description of the extension, and the list of the languages. The build checks them and writes `_locales/` in the extension. A language is a folder and a line: see the [HOWTO](HOWTO.md#the-languages). |
+| `src/locales` | The texts, one nested file for each language (`en.json`) with the name and the description of the extension, and the list of the languages. The build checks them and writes `locales/` for the pages and `_locales/` for the browser. A language is a file and a line: see the [HOWTO](HOWTO.md#the-languages). |
 | `src/styles` | The base of the style and of the accessibility of the pages, and the themes (see the [HOWTO](HOWTO.md#the-themes)). |
 | `tools` | The build, the zips and the list of browsers. |
 | `tests` | `unit` (Vitest) and `e2e` (a real browser, with axe). |

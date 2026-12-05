@@ -2,7 +2,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { checkLocales, shippedMessages } from '../../tools/locales.mjs'
+import {
+  browserMessages,
+  checkLocales,
+  shippedMessages,
+} from '../../tools/locales.mjs'
 
 const here = new URL('../../', import.meta.url).pathname
 const made: string[] = []
@@ -31,9 +35,8 @@ function project(
   )
 
   for (const [code, messages] of Object.entries(languages)) {
-    mkdirSync(join(root, 'src', 'locales', code))
     writeFileSync(
-      join(root, 'src', 'locales', code, 'messages.json'),
+      join(root, 'src', 'locales', `${code}.json`),
       JSON.stringify(messages),
     )
   }
@@ -54,36 +57,36 @@ describe('the languages of the template', () => {
 })
 
 describe('checkLocales', () => {
-  const en = { title: { message: 'Title' }, hint: { message: 'Hint' } }
+  const en = { title: 'Title', group: { hint: 'Hint' } }
 
-  it('accepts complete languages whose messages are used', () => {
+  it('accepts complete languages whose texts are used', () => {
     const root = project(
-      { en, fr: { title: { message: 'Titre' }, hint: { message: 'Aide' } } },
-      "t('title'); t('hint')",
+      { en, fr: { title: 'Titre', group: { hint: 'Aide' } } },
+      "t('title'); t('group.hint')",
     )
     expect(checkLocales(root)).toMatchObject({ errors: [], warnings: [] })
   })
 
-  it('warns about the messages a language lacks, and does not stop for them', () => {
+  it('warns about the texts a language lacks, and does not stop for them', () => {
     const root = project(
-      { en, fr: { title: { message: 'Titre' } } },
-      "t('title'); t('hint')",
+      { en, fr: { title: 'Titre' } },
+      "t('title'); t('group.hint')",
     )
     const { errors, warnings } = checkLocales(root)
     expect(errors).toEqual([])
     expect(warnings).toEqual([expect.stringContaining('fr: 1 text(s) missing')])
-    expect(warnings[0]).toContain('hint')
+    expect(warnings[0]).toContain('group.hint')
   })
 
   it('groups the languages that lack the same texts in one warning', () => {
     const root = project(
       {
         en,
-        fr: { title: { message: 'Titre' } },
-        de: { title: { message: 'Titel' } },
-        es: { hint: { message: 'Ayuda' }, title: { message: 'Titulo' } },
+        fr: { title: 'Titre' },
+        de: { title: 'Titel' },
+        es: { group: { hint: 'Ayuda' }, title: 'Titulo' },
       },
-      "t('title'); t('hint')",
+      "t('title'); t('group.hint')",
     )
     const { errors, warnings } = checkLocales(root)
     expect(errors).toEqual([])
@@ -92,93 +95,87 @@ describe('checkLocales', () => {
     ])
   })
 
-  it('refuses a message that the default language does not have', () => {
+  it('refuses a text that the default language does not have', () => {
     const root = project(
-      { en, fr: { title: { message: 'Titre' }, extra: { message: 'X' } } },
-      "t('title'); t('hint')",
+      { en, fr: { title: 'Titre', group: { hint: 'A', extra: 'X' } } },
+      "t('title'); t('group.hint')",
     )
     expect(checkLocales(root).errors).toEqual([
-      expect.stringContaining('"extra" is not in en'),
+      expect.stringContaining('"group.extra" is not in en'),
     ])
   })
 
-  it('refuses a message that nothing uses, so it does not ship', () => {
+  it('refuses a text that nothing uses, so it does not ship', () => {
     const root = project({ en }, "t('title')")
     expect(checkLocales(root).errors).toEqual([
-      expect.stringContaining('"hint" is not used'),
+      expect.stringContaining('"group.hint" is not used'),
     ])
   })
 
-  it('counts a name that is built, and a name written in the manifest', () => {
+  it('counts a path that is built, and a name written in the manifest', () => {
     const root = project(
       {
         en: {
-          color_red: { message: 'Red' },
-          color_blue: { message: 'Blue' },
-          extName: { message: 'Name' },
+          color: { red: 'Red', blue: 'Blue' },
+          ext: { name: 'Name' },
         },
       },
-      'const t = (name) => name; t(`color_${shade}`); const name = "__MSG_extName__"',
+      'const t = (name) => name; t(`color.${shade}`)',
+    )
+    writeFileSync(
+      join(root, 'manifests', 'base.json'),
+      '{ "default_locale": "en", "name": "__MSG_ext_name__" }',
     )
     expect(checkLocales(root).errors).toEqual([])
   })
 
-  it('refuses a message that the code asks for and the default language lacks', () => {
-    const root = project({ en }, "t('title'); t('hint'); t('typo')")
+  it('refuses a text that the code asks for and the default language lacks', () => {
+    const root = project({ en }, "t('title'); t('group.hint'); t('typo')")
     expect(checkLocales(root).errors).toEqual([
       expect.stringContaining('asks for "typo"'),
     ])
   })
 
-  it('refuses a name that the browsers do not accept, and a message that is not flat', () => {
+  it('refuses a name with a character that is not allowed, and a value that is not a text', () => {
     const root = project(
-      {
-        en: {
-          'bad-name': { message: 'A' },
-          nested: { inner: { message: 'B' } },
-        },
-      },
-      "t('bad-name'); t('nested')",
+      { en: { 'bad name': 'A', list: ['B'], count: 3 } },
+      "t('bad name'); t('list'); t('count')",
     )
     const errors = checkLocales(root).errors.join('\n')
-    expect(errors).toContain('"bad-name" is not a name')
-    expect(errors).toContain('"nested" has no "message" text')
+    expect(errors).toContain('"bad name" has a name with a character')
+    expect(errors).toContain('"list" is not a text')
+    expect(errors).toContain('"count" is not a text')
   })
 
-  it('refuses a $NAME$ without its placeholder', () => {
-    const root = project({ en: { title: { message: 'Version $VERSION$' } } })
-    expect(checkLocales(root).errors).toEqual([
-      expect.stringContaining('$VERSION$'),
-    ])
-  })
-
-  it('refuses a language without a folder, and a folder that is not in the list', () => {
-    const root = project({ en: { title: { message: 'A' } } })
+  it('refuses a language without a file, and a file that is not in the list', () => {
+    const root = project({ en: { title: 'A' } })
     writeFileSync(
       join(root, 'src', 'locales', 'languages.ts'),
       "{ code: 'en' }\n{ code: 'de' }",
     )
-    mkdirSync(join(root, 'src', 'locales', 'fr'))
-    writeFileSync(join(root, 'src', 'locales', 'fr', 'messages.json'), '{}')
+    writeFileSync(join(root, 'src', 'locales', 'fr.json'), '{}')
     const errors = checkLocales(root).errors.join('\n')
-    expect(errors).toContain('"de" has no folder')
-    expect(errors).toContain('src/locales/fr: the language is not in the list')
+    expect(errors).toContain('"de" has no file')
+    expect(errors).toContain(
+      'src/locales/fr.json: the language is not in the list',
+    )
   })
 })
 
-describe('shippedMessages', () => {
-  it('keeps the messages and the placeholders, on one line, without the descriptions', () => {
-    const root = project({
-      en: {
-        title: {
-          message: 'Version $V$',
-          description: 'For the translators',
-          placeholders: { v: { content: '$1' } },
-        },
-      },
-    })
+describe('shippedMessages and browserMessages', () => {
+  it('ships the texts of the pages on one line', () => {
+    const root = project({ en: { title: 'A', group: { hint: 'B' } } })
     expect(shippedMessages(root, 'en')).toBe(
-      '{"title":{"message":"Version $V$","placeholders":{"v":{"content":"$1"}}}}',
+      '{"title":"A","group":{"hint":"B"}}',
     )
+  })
+
+  it('gives the browser only the texts that the manifest names, in its format', () => {
+    const root = project({ en: { ext: { name: 'Name' }, title: 'A' } })
+    writeFileSync(
+      join(root, 'manifests', 'base.json'),
+      '{ "default_locale": "en", "name": "__MSG_ext_name__" }',
+    )
+    expect(browserMessages(root, 'en')).toBe('{"ext_name":{"message":"Name"}}')
   })
 })

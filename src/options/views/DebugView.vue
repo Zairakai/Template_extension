@@ -11,24 +11,24 @@ const time = (ts: number) => new Date(ts).toLocaleTimeString()
 </script>
 
 <template>
-  <h2>{{ t('debug_title') }}</h2>
+  <h2>{{ t('debug.title') }}</h2>
   <!-- The state is a text, not only a colour. -->
-  <p>{{ settings.debug ? t('debug_on') : t('debug_off') }}</p>
+  <p>{{ settings.debug ? t('debug.on') : t('debug.off') }}</p>
   <div class="setting">
     <FormSwitch
       v-model="settings.debug"
       name="debug"
-      :label="t('debug_record')"
+      :label="t('debug.record')"
     />
   </div>
   <div class="actions">
     <FormButton type="button" @click="log.clear()">{{
-      t('debug_clear')
+      t('debug.clear')
     }}</FormButton>
   </div>
   <!-- A list that scrolls is reached with the keyboard. -->
-  <div class="log" role="region" tabindex="0" :aria-label="t('debug_title')">
-    <p v-if="log.entries.length === 0">{{ t('debug_empty') }}</p>
+  <div class="log" role="region" tabindex="0" :aria-label="t('debug.title')">
+    <p v-if="log.entries.length === 0">{{ t('debug.empty') }}</p>
     <ol v-else>
       <li v-for="entry in log.entries" :key="entry.ts + entry.msg">
         <time :datetime="new Date(entry.ts).toISOString()">{{
