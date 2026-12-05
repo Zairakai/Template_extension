@@ -1,10 +1,12 @@
-// The texts of the extension: src/locales/<code>/messages.json, in the format of the browsers (chrome.i18n). The build
-// checks them and writes the ones that ship to _locales/<code>/messages.json (HOWTO.md#the-languages).
+// The texts of the extension: src/locales/<code>.json, one nested file for each language ({ "about": { "links": "..." } },
+// read as t('about.links')). The build checks them, writes them to locales/<code>.json for the pages, and writes the
+// ones that the manifest names to _locales/<code>/messages.json, the format that the browsers read
+// (HOWTO.md#the-languages).
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-const NAME = /^[A-Za-z0-9_@]+$/
-const NAME_CHARACTERS = '[A-Za-z0-9_@]'
+const SEGMENT = /^[A-Za-z0-9_@-]+$/
+const NAME_CHARACTERS = '[A-Za-z0-9_@.-]'
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -22,50 +24,89 @@ function walk(folder, found = []) {
   return found
 }
 
-// The codes of the folders of src/locales.
-export function localeCodes(root) {
-  const folder = join(root, 'src', 'locales')
+export const messagesFile = (root, code) =>
+  join(root, 'src', 'locales', `${code}.json`)
 
-  return readdirSync(folder, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
+// The codes of the files of src/locales.
+export function localeCodes(root) {
+  return readdirSync(join(root, 'src', 'locales'))
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => file.slice(0, -'.json'.length))
     .sort()
 }
 
-export const messagesFile = (root, code) =>
-  join(root, 'src', 'locales', code, 'messages.json')
+// The name that the browsers know for a text: its path, with _ between the parts (ext.name gives ext_name).
+const browserName = (path) => path.replaceAll('.', '_').replaceAll('-', '_')
 
-// What ships: the messages without their descriptions (they are for the translators), on one line.
-export function shippedMessages(root, code) {
-  const messages = JSON.parse(readFileSync(messagesFile(root, code), 'utf8'))
-  const shipped = {}
+// The paths of the texts of a nested object, with their text; what is neither a text nor a group is listed apart.
+function leaves(object, prefix = '', found = {}, wrong = []) {
+  for (const [key, value] of Object.entries(object)) {
+    const path = prefix ? `${prefix}.${key}` : key
 
-  for (const [name, entry] of Object.entries(messages)) {
-    shipped[name] = { ...entry, description: undefined }
+    if (typeof value === 'string') {
+      found[path] = value
+    } else if (
+      value !== null &&
+      typeof value === 'object' &&
+      !Array.isArray(value)
+    ) {
+      leaves(value, path, found, wrong)
+    } else {
+      wrong.push(path)
+    }
   }
 
-  return JSON.stringify(shipped)
+  return { found, wrong }
 }
 
-// The names that the code asks for: the literal ones, and the patterns of the names it builds (`appearance_${key}`).
-function usedNames(root) {
-  const messages = join('src', 'locales')
-  const files = [
-    ...walk(join(root, 'src')).filter(
-      (file) => /\.(ts|vue|html)$/.test(file) && !file.includes(messages),
+const readMessages = (root, code) =>
+  JSON.parse(readFileSync(messagesFile(root, code), 'utf8'))
+
+// What the pages read: the texts of the language, on one line.
+export const shippedMessages = (root, code) =>
+  JSON.stringify(readMessages(root, code))
+
+// The names that the manifests ask for (__MSG_name__).
+function manifestNames(root) {
+  const text = walk(join(root, 'manifests'))
+    .map((file) => readFileSync(file, 'utf8'))
+    .join('\n')
+
+  return [
+    ...new Set(
+      [...text.matchAll(/__MSG_([A-Za-z0-9_@]+)__/g)].map((match) => match[1]),
     ),
-    ...walk(join(root, 'manifests')),
   ]
+}
+
+// What the browser reads: only the texts that the manifest names, in its format ({ "ext_name": { "message": "..." } }).
+// A language that lacks one leaves it to the default language, as the browser does.
+export function browserMessages(root, code) {
+  const { found } = leaves(readMessages(root, code))
+  const names = manifestNames(root)
+  const out = {}
+
+  for (const [path, message] of Object.entries(found)) {
+    if (names.includes(browserName(path))) {
+      out[browserName(path)] = { message }
+    }
+  }
+
+  return JSON.stringify(out)
+}
+
+// The texts that the code asks for: the literal ones, and the patterns of the ones it builds (`appearance.${key}`).
+function usedPaths(root) {
+  const messages = join('src', 'locales')
+  const files = walk(join(root, 'src')).filter(
+    (file) => /\.(ts|vue|html)$/.test(file) && !file.includes(messages),
+  )
   const text = files.map((file) => readFileSync(file, 'utf8')).join('\n')
   const literal = new Set()
   const patterns = []
 
-  for (const [, name] of text.matchAll(/\bt\(\s*'([^']+)'/g)) {
-    literal.add(name)
-  }
-
-  for (const [, name] of text.matchAll(/__MSG_([A-Za-z0-9_@]+)__/g)) {
-    literal.add(name)
+  for (const [, path] of text.matchAll(/\bt\(\s*'([^']+)'/g)) {
+    literal.add(path)
   }
 
   for (const [, template] of text.matchAll(
@@ -102,7 +143,7 @@ export function checkLocales(root) {
   if (!codes.includes(fallback)) {
     return {
       errors: [
-        `src/locales/${fallback}: the folder of the default language is missing`,
+        `src/locales/${fallback}.json: the file of the default language is missing`,
       ],
       warnings,
       files,
@@ -119,7 +160,7 @@ export function checkLocales(root) {
   for (const code of codes) {
     if (!listed.includes(code)) {
       errors.push(
-        `src/locales/${code}: the language is not in the list of src/locales/languages.ts`,
+        `src/locales/${code}.json: the language is not in the list of src/locales/languages.ts`,
       )
     }
   }
@@ -127,7 +168,7 @@ export function checkLocales(root) {
   for (const code of listed) {
     if (!codes.includes(code)) {
       errors.push(
-        `src/locales/languages.ts: "${code}" has no folder in src/locales`,
+        `src/locales/languages.ts: "${code}" has no file in src/locales`,
       )
     }
   }
@@ -136,7 +177,7 @@ export function checkLocales(root) {
 
   for (const code of codes) {
     const file = messagesFile(root, code)
-    const label = `src/locales/${code}/messages.json`
+    const label = `src/locales/${code}.json`
     files.push(file)
 
     if (!existsSync(file)) {
@@ -147,40 +188,26 @@ export function checkLocales(root) {
     let messages
 
     try {
-      messages = JSON.parse(readFileSync(file, 'utf8'))
+      messages = readMessages(root, code)
     } catch (error) {
       errors.push(`${label}: not valid JSON (${error.message})`)
       continue
     }
 
-    all[code] = messages
+    const { found, wrong } = leaves(messages)
+    all[code] = found
 
-    for (const [name, entry] of Object.entries(messages)) {
-      if (!NAME.test(name)) {
-        errors.push(
-          `${label}: "${name}" is not a name that the browsers accept (A-Z, a-z, 0-9, _ and @)`,
-        )
-      }
-
-      if (typeof entry?.message !== 'string') {
-        errors.push(
-          `${label}: "${name}" has no "message" text (the file is flat: name, then message)`,
-        )
-        continue
-      }
-
-      const defined = Object.keys(entry.placeholders ?? {}).map((key) =>
-        key.toLowerCase(),
+    for (const path of wrong) {
+      errors.push(
+        `${label}: "${path}" is not a text (it is a text, or a group of texts)`,
       )
+    }
 
-      for (const [, placeholder] of entry.message.matchAll(
-        /\$([A-Za-z0-9_@]+)\$/g,
-      )) {
-        if (!defined.includes(placeholder.toLowerCase())) {
-          errors.push(
-            `${label}: "${name}" uses $${placeholder}$ but defines no placeholder of that name`,
-          )
-        }
+    for (const path of Object.keys(found)) {
+      if (!path.split('.').every((segment) => SEGMENT.test(segment))) {
+        errors.push(
+          `${label}: "${path}" has a name with a character that is not allowed (A-Z a-z 0-9 _ @ -)`,
+        )
       }
     }
   }
@@ -194,20 +221,20 @@ export function checkLocales(root) {
   // The languages that lack the same texts are one warning, so that a text that nobody translated yet is not repeated.
   const lacking = new Map()
 
-  for (const [code, messages] of Object.entries(all)) {
+  for (const [code, found] of Object.entries(all)) {
     if (code === fallback) {
       continue
     }
 
-    for (const name of Object.keys(messages)) {
-      if (!(name in reference)) {
+    for (const path of Object.keys(found)) {
+      if (!(path in reference)) {
         errors.push(
-          `src/locales/${code}/messages.json: "${name}" is not in ${fallback}, the default language`,
+          `src/locales/${code}.json: "${path}" is not in ${fallback}, the default language`,
         )
       }
     }
 
-    const missing = Object.keys(reference).filter((name) => !(name in messages))
+    const missing = Object.keys(reference).filter((path) => !(path in found))
 
     if (missing.length > 0) {
       const names = missing.join(', ')
@@ -215,34 +242,45 @@ export function checkLocales(root) {
     }
   }
 
-  for (const [names, codes] of lacking) {
+  for (const [names, codesLacking] of lacking) {
     const count = names.split(', ').length
     warnings.push(
-      `src/locales/${codes.join(', ')}: ${count} text(s) missing, shown in ${fallback}: ${names}`,
+      `src/locales/${codesLacking.join(', ')}: ${count} text(s) missing, shown in ${fallback}: ${names}`,
     )
   }
 
-  const { text, literal, patterns } = usedNames(root)
+  const { text, literal, patterns } = usedPaths(root)
+  const browserNames = new Set(Object.keys(reference).map(browserName))
+  const named = manifestNames(root)
 
-  for (const name of literal) {
-    if (!(name in reference)) {
+  for (const name of named) {
+    if (!browserNames.has(name)) {
       errors.push(
-        `the code asks for "${name}", which ${fallback} does not have`,
+        `a manifest asks for __MSG_${name}__, which ${fallback} does not have (its name is the path, with _ between the parts)`,
       )
     }
   }
 
-  for (const name of Object.keys(reference)) {
+  for (const path of literal) {
+    if (!(path in reference)) {
+      errors.push(
+        `the code asks for "${path}", which ${fallback} does not have`,
+      )
+    }
+  }
+
+  for (const path of Object.keys(reference)) {
     const used =
-      literal.has(name) ||
-      patterns.some((pattern) => pattern.test(name)) ||
+      literal.has(path) ||
+      named.includes(browserName(path)) ||
+      patterns.some((pattern) => pattern.test(path)) ||
       new RegExp(
-        `(?<!${NAME_CHARACTERS})${escape(name)}(?!${NAME_CHARACTERS})`,
+        `(?<!${NAME_CHARACTERS})${escape(path)}(?!${NAME_CHARACTERS})`,
       ).test(text)
 
     if (!used) {
       errors.push(
-        `src/locales/${fallback}/messages.json: "${name}" is not used, delete it so it does not ship`,
+        `src/locales/${fallback}.json: "${path}" is not used, delete it so it does not ship`,
       )
     }
   }

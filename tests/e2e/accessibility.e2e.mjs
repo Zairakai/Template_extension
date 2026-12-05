@@ -44,6 +44,7 @@ describe(`accessibility in ${browser}`, { timeout: 300_000 }, () => {
       axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })
         .then((result) => done(result.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, targets: v.nodes.map((n) => n.target.join(' ')) }))));
     `)
+
     return found.map(
       (v) => `${v.id} (${v.impact}): ${v.help} - ${v.targets.join(' | ')}`,
     )

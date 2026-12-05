@@ -50,6 +50,7 @@ function buildDir() {
   if (!fs.existsSync(path.join(dir, 'manifest.json'))) {
     throw new Error(`${dir} has no build: run npm run build first.`)
   }
+
   return dir
 }
 
@@ -60,6 +61,7 @@ function chromiumId(dir) {
     .update(dir)
     .digest('hex')
     .slice(0, 32)
+
   return [...hash]
     .map((char) => String.fromCharCode('a'.charCodeAt(0) + parseInt(char, 16)))
     .join('')
@@ -72,6 +74,7 @@ function geckoId() {
   const manifest = JSON.parse(
     fs.readFileSync(path.join(buildDir(), 'manifest.json'), 'utf8'),
   )
+
   return manifest.browser_specific_settings.gecko.id
 }
 
@@ -97,6 +100,7 @@ export async function launch() {
       .setFirefoxService(service)
       .build()
     await driver.installAddon(dir, true)
+
     return { driver, base: `moz-extension://${FIREFOX_UUID}/` }
   }
 
@@ -133,6 +137,7 @@ export async function launch() {
               .setBrowserVersion('stable'),
           )
           .build()
+
   return { driver, base: `chrome-extension://${chromiumId(dir)}/` }
 }
 
