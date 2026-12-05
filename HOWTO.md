@@ -72,12 +72,16 @@ browsers, with an underscore (`en_GB`, `pt_BR`, `zh_CN`), and a name of message 
 The template has English, the language of the stores: an extension that is published has one language, and gets the
 others when somebody translates it.
 
-- **Detection**: with the setting on "Follow the browser", the browser chooses (the language of its interface, then the
-  language without the region, then the default one). The pages read it with `t('name')` from `src/shared/i18n.ts`.
+- **Translator**: the pages read the texts with `t('name')` from `src/shared/i18n.ts`, which is
+  [`@zairakai/js-i18n`](https://www.npmjs.com/package/@zairakai/js-i18n) over the files above: a replacement is written
+  `:name` in the text (`t('about_version', { version })`), and a count picks a form
+  (`{0} none | {1} one | [2,*] :count`, `t('items', 3)`). A name that no file has gives the name itself.
+- **Detection**: with the setting on "Follow the browser", the language is the closest one to the one of the browser's
+  interface (the code, then the language without the region, then the default one).
 - **Choice**: the browser cannot change language while the extension runs, and a browser that is not set up well would
   impose its language. So the setting (Settings, Language) lists the languages of the extension, and the page changes at
   once, without a reload: the file of the chosen language is read, and a message that it lacks is shown in the default
-  language (never in the one of the browser). The
+  language. The
   setting is shown as soon as there are two languages. The page follows with its `lang` and `dir` attributes and a notice
   for a translation that nobody who speaks the language has checked.
 
@@ -90,7 +94,7 @@ Adding a language is two things, nothing else:
 The build checks the languages (`tools/locales.mjs`) and stops with the list of what is wrong:
 
 - every language of the list has a folder and every folder is in the list;
-- the names are the ones the browsers accept, each message has its `message`, and a `$NAME$` has its placeholder;
+- the names are the ones the browsers accept, each message has its `message`, and a `$NAME$` has its placeholder (the replacements of the pages are `:name`, not checked);
 - no language has a message that the default one does not have, and the code asks for no message that the default
   language lacks;
 - every message of the default language is used (by `t('name')`, `__MSG_name__` or a name built like

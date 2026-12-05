@@ -1,3 +1,8 @@
+import {
+  type ReplacementParameters,
+  type Translator,
+  createI18n,
+} from '@zairakai/js-i18n'
 import { shallowRef } from 'vue'
 import {
   DEFAULT_LOCALE,
@@ -7,11 +12,11 @@ import {
 import { api } from './browser'
 import type { Settings } from './settings'
 
-// The messages are those of chrome.i18n (src/locales). On "auto" the browser answers; a language chosen in the
-// settings is what it cannot do, so its file is read here (HOWTO.md#the-languages).
-export interface Message {
+// The texts are in the format of the browsers (src/locales/<code>/messages.json, written as _locales by the build), and
+// @zairakai/js-i18n is the translator that the pages use: replacements (:name), plurals and a language that changes
+// without a reload (HOWTO.md#the-languages). The browser itself reads the same files for the manifest.
+interface Message {
   message: string
-  placeholders?: Record<string, { content: string }>
 }
 
 export type Messages = Record<string, Message>
@@ -44,57 +49,38 @@ export function resolveLocale(
 // The code of a folder (zh_CN) as a lang attribute (zh-CN).
 export const pageLanguage = (code: string): string => code.replaceAll('_', '-')
 
-// The text of a message with its placeholders ($NAME$, which the entry defines) and its substitutions ($1 to $9), as the
-// browser writes it. $$ is a dollar sign; a substitution that was not given is empty.
-export function format(
-  entry: Message,
-  substitutions: readonly string[] = [],
-): string {
-  const placeholders = Object.fromEntries(
-    Object.entries(entry.placeholders ?? {}).map(([name, { content }]) => [
-      name.toLowerCase(),
-      content,
-    ]),
+// The translator of the language in use. It is replaced, not changed, when the language changes: a page that calls
+// `t` is drawn again.
+const translator = shallowRef<Translator | null>(null)
+
+const texts = (messages: Messages): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(messages).map(([name, { message }]) => [name, message]),
   )
-  const fill = (text: string) =>
-    text.replace(
-      /\$(\d)/g,
-      (_, n: string) => substitutions[Number(n) - 1] ?? '',
-    )
-  return entry.message.replace(
-    /\$\$|\$([A-Za-z0-9_@]+)\$/g,
-    (match, name: string | undefined) => {
-      if (name === undefined) {
-        return '$'
-      }
 
-      return fill(placeholders[name.toLowerCase()] ?? match)
-    },
-  )
-}
-
-// The messages of a language that the setting chose; none while the browser answers.
-const chosen = shallowRef<Messages | null>(null)
-
-// Reads the file of the chosen language; "auto", an unknown language or an unreadable file leave the browser to answer.
+// Reads the file of the language, and the default one under it: a text that the language does not have is shown in the
+// default language. An unknown language, or a file that cannot be read, leaves the page without texts.
 export async function selectLanguage(
   setting: Settings['locale'],
+  uiLanguage: string,
   fetchMessages: (code: string) => Promise<Messages> = readMessages,
 ): Promise<void> {
-  if (setting === 'auto' || !languageOf(setting)) {
-    chosen.value = null
+  const code = resolveLocale(setting, uiLanguage)
+
+  if (!languageOf(code)) {
+    translator.value = null
     return
   }
+
   try {
-    const messages = await fetchMessages(setting)
-    // A text that the language does not have is shown in the default language, not in the one of the browser.
+    const own = texts(await fetchMessages(code))
     const fallback =
-      setting === DEFAULT_LOCALE
+      code === DEFAULT_LOCALE
         ? {}
-        : await fetchMessages(DEFAULT_LOCALE).catch(() => ({}))
-    chosen.value = { ...fallback, ...messages }
+        : texts(await fetchMessages(DEFAULT_LOCALE).catch(() => ({})))
+    translator.value = createI18n({ [code]: { ...fallback, ...own } }, code)
   } catch {
-    chosen.value = null
+    translator.value = null
   }
 }
 
@@ -105,13 +91,22 @@ async function readMessages(code: string): Promise<Messages> {
   return (await response.json()) as Messages
 }
 
-// The text of a message: the chosen language's, else the browser's. A page that calls it is drawn again on a change.
-export function t(name: string, ...substitutions: string[]): string {
-  const entry = chosen.value?.[name]
+// The text of a message, with its replacements (`:name`) or its count (`{0} none | {1} one | [2,*] :count`). A name that
+// no file has gives the name itself, so that a mistake is seen.
+export function t(
+  name: string,
+  ...args: [ReplacementParameters?] | [number, ReplacementParameters?]
+): string {
+  const current = translator.value
+  const [first, second] = args
 
-  if (entry) {
-    return format(entry, substitutions)
+  if (!current) {
+    return name
   }
 
-  return api.i18n.getMessage(name, substitutions)
+  if (typeof first === 'number') {
+    return current.__(name, first, second)
+  }
+
+  return current.__(name, first)
 }

@@ -1,5 +1,5 @@
 import { createPinia } from 'pinia'
-import { type Component, createApp, watchEffect } from 'vue'
+import { type Component, createApp, watch, watchEffect } from 'vue'
 import {
   type RouteRecordRaw,
   START_LOCATION,
@@ -44,10 +44,19 @@ export async function mountApp(
   await settings.start()
   await useLogStore(pinia).start()
 
-  // The language of the page follows the setting: the browser answers on "auto", the file of the language otherwise.
+  // The texts are read before the page is drawn, then again when the setting changes. On "auto" the language is the
+  // closest one to the browser's.
+  const uiLanguage = api.i18n.getUILanguage()
+  await selectLanguage(settings.locale, uiLanguage)
+  watch(
+    () => settings.locale,
+    (locale) => {
+      void selectLanguage(locale, uiLanguage)
+    },
+  )
+
   watchEffect(() => {
-    void selectLanguage(settings.locale)
-    const locale = resolveLocale(settings.locale, api.i18n.getUILanguage())
+    const locale = resolveLocale(settings.locale, uiLanguage)
     document.documentElement.lang = pageLanguage(locale)
     document.documentElement.dir = languageOf(locale)?.dir ?? 'ltr'
   })

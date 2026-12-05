@@ -201,13 +201,7 @@
     "message": "The change applies at once."
   },
   "about_version": {
-    "message": "Version $VERSION$",
-    "description": "The version of the extension, as in its manifest.",
-    "placeholders": {
-      "version": {
-        "content": "$1",
-        "example": "1.2.3"
-      }
-    }
+    "message": "Version :version",
+    "description": "The version of the extension, as in its manifest (:version)."
   }
 }
