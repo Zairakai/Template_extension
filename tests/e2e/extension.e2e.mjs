@@ -66,4 +66,76 @@ describe(`the extension in ${browser}`, { timeout: 300_000 }, () => {
     assert.equal((await driver.findElements(By.css('main p'))).length, 1)
     assert.equal(await driver.findElement(By.css('main p')).getText(), '')
   })
+
+  // The template has one language (English): there is nothing to choose, so the setting is not shown. The page still
+  // says its language and its direction, the way the language of an extension that has more would.
+  test('the page says its language and has no choice of language with a single one', async () => {
+    await openPage(driver, `${base}options/index.html`, 'main h2')
+    const root = (attribute) =>
+      driver.executeScript(
+        `return document.documentElement.getAttribute(arguments[0])`,
+        attribute,
+      )
+    assert.equal(await root('lang'), 'en')
+    assert.equal(await root('dir'), 'ltr')
+    assert.equal((await driver.findElements(By.css('#locale'))).length, 0)
+  })
+
+  test('the log is off by default: its view is not in the navigation until it is turned on', async () => {
+    await openPage(driver, `${base}options/index.html`, 'main h2')
+    assert.equal((await stored()).debug ?? false, false)
+    assert.equal(
+      (await driver.findElements(By.css('nav a[href$="/debug"]'))).length,
+      0,
+    )
+    await driver.findElement(By.css('input[name="debug"]')).click()
+    await waitFor(async () => (await stored()).debug === true, {
+      message: 'the log to be turned on',
+    })
+    await waitFor(
+      async () =>
+        (await driver.findElements(By.css('nav a[href$="/debug"]'))).length ===
+        1,
+      { message: 'the view of the log to appear' },
+    )
+    await driver.findElement(By.css('input[name="debug"]')).click()
+    await waitFor(async () => (await stored()).debug === false, {
+      message: 'the log to be turned off again',
+    })
+  })
+
+  // The knob of a switch is moved by a transform: it goes the way of the reading, so to the left in a right-to-left page.
+  // The template has no such language: the direction is set on the page, as a language that is added would set it.
+  test('the knob of a switch stays in its track in a right-to-left page', async () => {
+    await openPage(driver, `${base}options/index.html`, 'main h2')
+    // Without the transition of the knob, the style that is read is the final one, not one on the way.
+    await driver.executeScript(`
+      const style = document.createElement('style');
+      style.textContent = '*, *::before { transition: none !important; }';
+      document.head.append(style);
+    `)
+    const knobShift = () =>
+      driver.executeScript(`
+        const sw = document.querySelector('input.switch[name="enabled"]');
+        const transform = getComputedStyle(sw, '::before').transform;
+        if (transform === 'none') {
+          return 0;
+        }
+
+        return new DOMMatrix(transform).m41;
+      `)
+    const toggle = await driver.findElement(
+      By.css('input.switch[name="enabled"]'),
+    )
+    // The state of the switch depends on the tests before: it is put on.
+    if (!(await toggle.isSelected())) {
+      await toggle.click()
+    }
+    const right = await knobShift()
+    assert.ok(right > 0, `the knob does not move to the right (${right})`)
+
+    await driver.executeScript(`document.documentElement.dir = 'rtl'`)
+    const left = await knobShift()
+    assert.ok(left < 0, `the knob does not move to the left (${left})`)
+  })
 })

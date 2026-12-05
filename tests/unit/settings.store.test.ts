@@ -37,9 +37,9 @@ describe('settings store', () => {
   it('writes a change to the storage', async () => {
     const settings = useSettingsStore()
     await settings.start()
-    settings.locale = 'fr'
+    settings.locale = 'en'
     await nextTick()
-    expect(storage.data.locale).toBe('fr')
+    expect(storage.data.locale).toBe('en')
   })
 
   it('follows a change made by another page, without writing it back', async () => {

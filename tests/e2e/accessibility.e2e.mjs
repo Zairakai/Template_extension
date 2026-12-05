@@ -97,13 +97,13 @@ describe(`accessibility in ${browser}`, { timeout: 300_000 }, () => {
     }
   }
 
-  test('options: the first stop of the keyboard is the link that skips the header', async () => {
+  test('options: the first stop of the keyboard is the first link of the navigation', async () => {
     await openPage(driver, `${base}options/index.html`, 'main h2')
     await driver.findElement(By.css('body')).sendKeys(Key.TAB)
-    const active = await driver.executeScript(
-      `return document.activeElement.className`,
+    const inNav = await driver.executeScript(
+      `return !!document.activeElement.closest('nav')`,
     )
-    assert.match(active, /skip-link/)
+    assert.ok(inNav, 'the first stop is not in the navigation')
   })
 
   test('options: every control can be reached with the keyboard and shows where the focus is', async () => {
@@ -120,5 +120,34 @@ describe(`accessibility in ${browser}`, { timeout: 300_000 }, () => {
       )
       assert.notEqual(outline, 'none', `the control ${i + 1} shows no focus`)
     }
+  })
+
+  test('appearance: the sample controls of the preview are no stop of the keyboard', async () => {
+    await openPage(driver, `${base}options/index.html#/appearance`, 'main h2')
+    // Every stop of the page, from its top: none is inside the preview, and the controls of the page are all reached.
+    const stops = []
+    for (let i = 0; i < 20; i += 1) {
+      await driver.findElement(By.css('body')).sendKeys(Key.TAB)
+      stops.push(
+        await driver.executeScript(
+          `return !!document.activeElement.closest('.preview')`,
+        ),
+      )
+    }
+    assert.ok(!stops.includes(true), 'the keyboard stops in the preview')
+    const selects = await driver.findElements(By.css('main select'))
+    assert.ok(selects.length > 0)
+  })
+
+  test('appearance: the link of the preview leads nowhere', async () => {
+    await openPage(driver, `${base}options/index.html#/appearance`, 'main h2')
+    const url = await driver.getCurrentUrl()
+    // Inert: a click does not follow it, so the view stays.
+    await driver
+      .findElement(By.css('.preview-actions a'))
+      .click()
+      .catch(() => {})
+    assert.equal(await driver.getCurrentUrl(), url)
+    assert.equal((await driver.findElements(By.css('main h2'))).length, 1)
   })
 })

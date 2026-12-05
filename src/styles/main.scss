@@ -1,8 +1,16 @@
+@use 'sass:map';
+@use '@zairakai/mithril-scss' as mithril;
 @use '@zairakai/mithril-scss/components';
 @use 'appearance';
+@use 'themes';
 
 // The styles of the components and the light and dark tokens come from mithril-scss. What follows is what every page
 // of an extension needs, and it is the base of the accessibility of the pages.
+
+// The shape of a pill, from the shapes of the framework (the tokens of the components stop at the large ones).
+:root {
+  --ext-radius-full: #{mithril.px-to-rem(map.get(mithril.$shape-radius, full))};
+}
 
 *,
 *::before,
@@ -11,14 +19,16 @@
 }
 
 body {
+  display: flex;
+  justify-content: center;
   margin: 0;
-  padding: 1rem;
+  padding: mithril.get-spacing(lg) mithril.get-spacing(sm);
   font-family:
     system-ui,
     -apple-system,
     'Segoe UI',
     sans-serif;
-  font-size: 0.95rem;
+  font-size: mithril.get-type(body-medium, size);
   line-height: var(--ext-line-height, normal);
   letter-spacing: var(--ext-letter-spacing, 0);
   word-spacing: var(--ext-word-spacing, 0);
@@ -59,24 +69,315 @@ body:lang(
   letter-spacing: 0;
 }
 
-header nav {
-  display: flex;
-  gap: 1rem;
-  margin-block: 0.5rem;
+.log {
+  max-block-size: mithril.px-to-rem(384px);
+  margin-block-start: mithril.get-spacing(sm);
+  padding: mithril.get-spacing(xs);
+  border: mithril.px-to-rem(1px) solid var(--zk-border, currentcolor);
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  overflow: auto;
 
-  // The current view is underlined, not only coloured.
-  a[aria-current='page'] {
-    font-weight: 700;
-    text-decoration: underline;
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
+
+  time {
+    opacity: 0.8;
+  }
+}
+
+// The page is one column; the header holds the name, and the views are the tabs under it.
+#app {
+  inline-size: 100%;
+  max-inline-size: mithril.px-to-rem(672px);
+}
+
+header {
+  margin-block-end: mithril.get-spacing(sm);
+
+  h1 {
+    margin: 0;
+    font-size: mithril.get-type(title-large, size);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: mithril.px-to-rem(12px);
+    margin-block-end: mithril.px-to-rem(12px);
+  }
+
+  .brand-icon {
+    inline-size: mithril.get-spacing(40);
+    block-size: mithril.get-spacing(40);
+    border-radius: var(--zk-radius);
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: mithril.get-spacing(4);
+    border-block-end: mithril.px-to-rem(1px) solid var(--zk-border);
+
+    a {
+      padding: mithril.get-spacing(xs) mithril.px-to-rem(14px);
+      border-block-end: mithril.px-to-rem(3px) solid transparent;
+      border-radius: var(--zk-radius) var(--zk-radius) 0 0;
+      text-decoration: none;
+      color: inherit;
+
+      &:hover {
+        background: var(--zk-pressed);
+      }
+
+      // The current view is marked by a line and by the weight, not only by the colour.
+      &[aria-current='page'] {
+        border-block-end-color: var(--primary);
+        font-weight: 700;
+      }
+    }
+  }
+}
+
+// The view is a card.
+main {
+  padding: mithril.get-spacing(md);
+  border: mithril.px-to-rem(1px) solid var(--zk-border);
+  border-radius: var(--zk-radius-lg);
+  color: var(--on-surface);
+  background: var(--surface);
+  box-shadow: var(--zk-shadow-2);
+
+  h2 {
+    margin-block: 0 mithril.get-spacing(sm);
+    font-size: mithril.get-type(title-medium, size);
+  }
+
+  > p {
+    margin-block: 0 mithril.get-spacing(sm);
+    color: var(--zk-muted);
+  }
+}
+
+// A setting: its name and its control on one line, the explanation under them.
+.setting {
+  padding-block: mithril.px-to-rem(14px);
+  border-block-end: mithril.px-to-rem(1px) solid var(--zk-border);
+
+  &:last-of-type {
+    border-block-end: 0;
+  }
+
+  .field {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: mithril.get-spacing(sm);
+  }
+
+  label {
+    font-weight: 500;
+  }
+
+  .hint {
+    margin: mithril.px-to-rem(6px) 0 0;
+    font-size: mithril.get-type(body-small, size);
+    line-height: 1.4;
+    color: var(--zk-muted);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: mithril.get-spacing(xs);
+  margin-block-start: mithril.get-spacing(sm);
+}
+
+input[type='number'],
+select {
+  min-block-size: mithril.px-to-rem(36px);
+  padding: mithril.px-to-rem(6px) mithril.px-to-rem(10px);
+  border: mithril.px-to-rem(1px) solid var(--zk-border-strong);
+  border-radius: var(--zk-radius);
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+}
+
+input[type='number'] {
+  inline-size: mithril.px-to-rem(96px);
+}
+
+button {
+  min-block-size: mithril.px-to-rem(36px);
+  padding: mithril.get-spacing(xs) mithril.get-spacing(sm);
+  border: mithril.px-to-rem(1px) solid var(--zk-border-strong);
+  border-radius: var(--zk-radius);
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--zk-pressed);
+  }
+}
+
+// A switch built on a checkbox: no image, and it keeps the semantics of the checkbox.
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  inline-size: mithril.px-to-rem(42px);
+  block-size: mithril.get-spacing(md);
+  border: mithril.px-to-rem(1px) solid var(--zk-border-strong);
+  border-radius: var(--ext-radius-full);
+  background: var(--zk-border-strong);
+  transition: background var(--zk-duration) var(--zk-easing);
+  cursor: pointer;
+  appearance: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: mithril.px-to-rem(1px);
+    inset-inline-start: mithril.px-to-rem(1px);
+    inline-size: calc(#{mithril.get-spacing(md)} - #{mithril.get-spacing(4)});
+    block-size: calc(#{mithril.get-spacing(md)} - #{mithril.get-spacing(4)});
+    border-radius: 50%;
+    background: var(--surface);
+    transition: transform var(--zk-duration) var(--zk-easing);
+  }
+
+  &:checked {
+    border-color: var(--primary);
+    background: var(--primary);
+
+    &::before {
+      background: var(--on-primary);
+      transform: translateX(#{mithril.px-to-rem(18px)});
+    }
+
+    // The knob starts at the right in a right-to-left page: it moves to the left.
+    [dir='rtl'] &::before {
+      transform: translateX(#{mithril.px-to-rem(-18px)});
+    }
+  }
+}
+
+// The preview of the appearance: the same controls and states as the pages, under the current choices.
+.preview {
+  margin-block-start: mithril.get-spacing(sm);
+  padding: mithril.get-spacing(sm);
+  border: mithril.px-to-rem(1px) dashed var(--zk-border-strong);
+  border-radius: var(--zk-radius-lg);
+
+  h3 {
+    margin-block: 0 mithril.get-spacing(4);
+    font-size: mithril.get-type(title-small, size);
+  }
+
+  .hint {
+    margin: 0 0 mithril.px-to-rem(12px);
+    font-size: mithril.get-type(body-small, size);
+    color: var(--zk-muted);
+  }
+
+  > p {
+    margin-block: 0 mithril.px-to-rem(12px);
+  }
+
+  .preview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: mithril.px-to-rem(12px);
+  }
+
+  button.preview-main {
+    border-color: var(--primary);
+    color: var(--on-primary);
+    background: var(--primary);
+  }
+}
+
+.palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: mithril.get-spacing(xs);
+  margin: 0 0 mithril.px-to-rem(12px);
+  padding: 0;
+  list-style: none;
+}
+
+// A state: the colour is on the symbol and the border, the word is in the normal text colour.
+.chip,
+.notice {
+  --state: var(--primary);
+
+  &.state-success {
+    --state: var(--zk-success);
+  }
+
+  &.state-warning {
+    --state: var(--zk-warning);
+  }
+
+  &.state-error {
+    --state: var(--error);
+  }
+
+  &.state-info {
+    --state: var(--zk-info);
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: mithril.px-to-rem(6px);
+  padding: mithril.get-spacing(4) mithril.px-to-rem(12px) mithril.get-spacing(4) mithril.get-spacing(4);
+  border: mithril.px-to-rem(2px) solid var(--state);
+  border-radius: var(--ext-radius-full);
+  font-size: mithril.get-type(body-medium, size);
+}
+
+.symbol {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  inline-size: mithril.get-spacing(md);
+  block-size: mithril.get-spacing(md);
+  font-size: mithril.px-to-rem(18px);
+  line-height: 1;
+}
+
+.notices {
+  display: grid;
+  gap: mithril.get-spacing(xs);
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: mithril.px-to-rem(10px);
+  margin: 0;
+  padding: mithril.px-to-rem(10px) mithril.px-to-rem(12px);
+  border: mithril.px-to-rem(1px) solid var(--state);
+  border-inline-start-width: mithril.px-to-rem(5px);
+  border-radius: var(--zk-radius);
+  background: color-mix(in srgb, var(--state) 10%, var(--surface));
 }
 
 // Text for a screen reader that the page does not show.
 .visually-hidden {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
+  inline-size: mithril.px-to-rem(1px);
+  block-size: mithril.px-to-rem(1px);
+  margin: mithril.px-to-rem(-1px);
   padding: 0;
   border: 0;
   white-space: nowrap;
@@ -87,31 +388,53 @@ header nav {
 // A link in a list is a target of at least 24 px (WCAG 2.5.8), whatever the size of the text.
 main ul a {
   display: inline-block;
-  min-block-size: 24px;
-  padding-block: 2px;
+  min-block-size: mithril.px-to-rem(24px);
+  padding-block: mithril.get-spacing(2);
 }
 
-// The link that skips the header: out of the way until the keyboard reaches it.
-.skip-link {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  padding: 0.5rem 1rem;
-  color: var(--on-primary);
-  background: var(--primary);
-  transform: translateY(-100%);
+// A link of the project, shown as a pill with a border: a target of 24 px at least, and the colours of the states.
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: mithril.get-spacing(4);
+  margin: 0 0 mithril.get-spacing(sm);
+  padding: 0;
+  list-style: none;
+}
 
-  &:focus {
-    transform: none;
+.badge-link {
+  --state: var(--primary);
+
+  display: inline-flex;
+  align-items: center;
+  min-block-size: mithril.px-to-rem(30px);
+  padding: mithril.get-spacing(4) mithril.px-to-rem(14px);
+  border: mithril.px-to-rem(2px) solid var(--state);
+  border-radius: var(--ext-radius-full);
+  font-size: mithril.get-type(body-medium, size);
+  text-decoration: none;
+  color: var(--on-surface);
+  background: color-mix(in srgb, var(--state) 12%, var(--surface));
+
+  &:hover {
+    background: color-mix(in srgb, var(--state) 22%, var(--surface));
+  }
+
+  &.badge-link-issues {
+    --state: var(--zk-warning);
+  }
+
+  &.badge-link-privacy {
+    --state: var(--zk-info);
   }
 }
 
-// The target of the skip link takes the focus by the script, not by the user: no ring around the page.
+// The main area takes the focus by the script when a view changes, not by the user: no ring around the page.
 main[tabindex='-1']:focus {
   outline: none;
 }
 
 :focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 2px;
+  outline: mithril.px-to-rem(3px) solid var(--primary);
+  outline-offset: mithril.get-spacing(2);
 }

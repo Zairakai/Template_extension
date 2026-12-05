@@ -3,8 +3,44 @@
   "version": "0.0.0",
   "private": true,
   "description": "{{EXTENSION_DESCRIPTION}}",
+  "keywords": [
+    "browser-extension",
+    "zairakai"
+  ],
+  "homepage": "{{REPOSITORY_URL}}",
+  "bugs": {
+    "url": "{{ISSUES_URL}}",
+    "email": "{{SERVICE_DESK_TOKEN}}"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+{{REPOSITORY_URL}}.git"
+  },
+  "funding": [
+    {
+      "type": "patreon",
+      "url": "https://www.patreon.com/c/zairakai"
+    },
+    {
+      "type": "twitch",
+      "url": "https://www.twitch.tv/zairakai"
+    }
+  ],
   "license": "MIT",
-  "author": "Stanislas Poisson <stanislas.p@the-white-rabbits.fr> (https://the-white-rabbits.fr)",
+  "author": "{{MAINTAINER_AUTHOR}}",
+  "contributors": [
+    {
+      "name": "{{MAINTAINER_NAME}}",
+      "email": "{{MAINTAINER_EMAIL}}",
+      "url": "{{MAINTAINER_URL}}",
+      "role": "Maintainer"
+    },
+    {
+      "name": "Stanislas Poisson",
+      "url": "https://gitlab.com/zairakai",
+      "role": "Contributor"
+    }
+  ],
   "type": "module",
   "engines": {
     "node": ">=24.0.0"
@@ -20,7 +56,6 @@
     "test": "vitest run --config config/dev-tools/vitest.config.js"
   },
   "dependencies": {
-    "@zairakai/js-i18n": "latest",
     "@zairakai/mithril-scss": "latest",
     "@zairakai/vue-components": "latest",
     "pinia": "latest",

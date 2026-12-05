@@ -1,7 +1,7 @@
 import vue from '@vitejs/plugin-vue'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { defineConfig, type Plugin } from 'vite'
+import { type Plugin, defineConfig } from 'vite'
 import { buildManifest } from './tools/manifest.mjs'
 
 const read = (file: string) => JSON.parse(readFileSync(resolve(import.meta.dirname, file), 'utf8'))
@@ -13,7 +13,9 @@ function manifest(browser: string): Plugin {
     generateBundle() {
       const { version } = read('package.json')
       const file = read('browsers.json')[browser]?.manifest
-      const override = file ? read(file) : {}
+      const override = file
+        ? read(file)
+        : {}
       const source = JSON.stringify(buildManifest(read('manifests/base.json'), override, version), null, 2)
       this.emitFile({ type: 'asset', fileName: 'manifest.json', source })
     },
@@ -40,7 +42,9 @@ export default defineConfig(() => {
           'background/index': resolve(import.meta.dirname, 'src/background/index.ts'),
         },
         output: {
-          entryFileNames: (chunk) => (chunk.name === 'background/index' ? 'background/index.js' : 'assets/[name]-[hash].js'),
+          entryFileNames: (chunk) => (chunk.name === 'background/index'
+              ? 'background/index.js'
+              : 'assets/[name]-[hash].js'),
         },
       },
     },

@@ -1,4 +1,5 @@
 import type { Settings } from './settings'
+import { themeOf } from './themes'
 
 // The spacing of the text, in the terms of WCAG 1.4.12: line height, then letter and word spacing in em. "wcag" is the
 // least that criterion asks a page to hold up to.
@@ -23,10 +24,14 @@ export interface Root {
 
 // Writes the choices on the root element of a page (styles/_appearance.scss reads them).
 export function applyAppearance(root: Root, looks: Looks): void {
-  if (looks.theme === 'auto') {
-    root.removeAttribute('data-theme')
+  // data-theme is the base (light or dark) that mithril-scss answers to, data-skin the theme; "auto" sets neither.
+  const theme = themeOf(looks.theme)
+  if (theme) {
+    root.setAttribute('data-theme', theme.base)
+    root.setAttribute('data-skin', theme.id)
   } else {
-    root.setAttribute('data-theme', looks.theme)
+    root.removeAttribute('data-theme')
+    root.removeAttribute('data-skin')
   }
   root.setAttribute('data-vision', looks.vision)
   root.setAttribute('data-contrast', looks.contrast)
@@ -34,10 +39,9 @@ export function applyAppearance(root: Root, looks: Looks): void {
   // The size is a share of the usual one, on the root: every size in rem follows, on top of the zoom of the browser.
   root.style.fontSize = `${String(looks.textScale)}%`
   const spacing = SPACINGS[looks.textSpacing]
-  root.style.setProperty(
-    '--ext-line-height',
-    spacing.line === 0 ? 'normal' : String(spacing.line),
-  )
+  const lineHeight = spacing.line === 0 ? 'normal' : String(spacing.line)
+
+  root.style.setProperty('--ext-line-height', lineHeight)
   root.style.setProperty('--ext-letter-spacing', `${String(spacing.letter)}em`)
   root.style.setProperty('--ext-word-spacing', `${String(spacing.word)}em`)
 }

@@ -100,7 +100,8 @@ jobs:
       - name: Run the tests in ${{ matrix.browser }}
         env:
           BROWSER: ${{ matrix.browser }}
-        run: npm run e2e
+        # A virtual screen, for the tests that need a window (DevTools): the same as the one of the GitLab job.
+        run: xvfb-run -a npm run e2e
 
   package:
     name: Zips

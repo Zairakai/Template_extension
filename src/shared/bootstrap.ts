@@ -6,10 +6,13 @@ import {
   createRouter,
   createWebHashHistory,
 } from 'vue-router'
+import { languageOf } from '../locales/languages'
+import { useLogStore } from '../stores/log'
 import { useSettingsStore } from '../stores/settings'
 import '../styles/main.scss'
 import { applyAppearance } from './appearance'
-import { resolveLocale } from './i18n'
+import { api } from './browser'
+import { pageLanguage, resolveLocale, selectLanguage } from './i18n'
 
 // Starts a page of the extension: the stores, with the settings read from the storage before anything is drawn,
 // then the page itself. Every page calls this, so a store or a plugin is added here once.
@@ -28,22 +31,25 @@ export async function mountApp(
     const router = createRouter({ history: createWebHashHistory(), routes })
     // A view that changes is announced to a screen reader and starts at the top: the focus goes to the main area.
     // Not when the page opens: the focus stays where the browser puts it, so that the first stop of the keyboard is
-    // the link that skips the header.
+    // the first link of the navigation.
     router.afterEach((_to, from) => {
-      if (from !== START_LOCATION) document.getElementById('main')?.focus()
+      if (from !== START_LOCATION) {
+        document.getElementById('main')?.focus()
+      }
     })
     app.use(router)
   }
 
   const settings = useSettingsStore(pinia)
   await settings.start()
+  await useLogStore(pinia).start()
 
-  // The language of the page follows the setting.
+  // The language of the page follows the setting: the browser answers on "auto", the file of the language otherwise.
   watchEffect(() => {
-    document.documentElement.lang = resolveLocale(
-      settings.locale,
-      navigator.language,
-    )
+    void selectLanguage(settings.locale)
+    const locale = resolveLocale(settings.locale, api.i18n.getUILanguage())
+    document.documentElement.lang = pageLanguage(locale)
+    document.documentElement.dir = languageOf(locale)?.dir ?? 'ltr'
   })
 
   // The look follows the settings, on every page: the style sheet answers to the attributes of the root element.

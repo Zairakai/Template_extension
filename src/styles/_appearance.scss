@@ -165,6 +165,14 @@
       outline: 3px solid var(--primary);
       outline-offset: 2px;
     }
+
+  }
+}
+
+// The emojis have colours of their own, not the ones of the tokens: in the mode without colour they go grey.
+:root[data-vision='monochrome'] {
+  .symbol {
+    filter: grayscale(1);
   }
 }
 
