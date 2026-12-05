@@ -75,6 +75,23 @@ describe('checkLocales', () => {
     expect(warnings[0]).toContain('hint')
   })
 
+  it('groups the languages that lack the same texts in one warning', () => {
+    const root = project(
+      {
+        en,
+        fr: { title: { message: 'Titre' } },
+        de: { title: { message: 'Titel' } },
+        es: { hint: { message: 'Ayuda' }, title: { message: 'Titulo' } },
+      },
+      "t('title'); t('hint')",
+    )
+    const { errors, warnings } = checkLocales(root)
+    expect(errors).toEqual([])
+    expect(warnings).toEqual([
+      expect.stringContaining('src/locales/de, fr: 1 text(s) missing'),
+    ])
+  })
+
   it('refuses a message that the default language does not have', () => {
     const root = project(
       { en, fr: { title: { message: 'Titre' }, extra: { message: 'X' } } },

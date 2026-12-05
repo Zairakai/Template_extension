@@ -191,6 +191,9 @@ export function checkLocales(root) {
     return { errors, warnings, files }
   }
 
+  // The languages that lack the same texts are one warning, so that a text that nobody translated yet is not repeated.
+  const lacking = new Map()
+
   for (const [code, messages] of Object.entries(all)) {
     if (code === fallback) {
       continue
@@ -207,10 +210,16 @@ export function checkLocales(root) {
     const missing = Object.keys(reference).filter((name) => !(name in messages))
 
     if (missing.length > 0) {
-      warnings.push(
-        `src/locales/${code}: ${missing.length} text(s) missing, shown in ${fallback}: ${missing.join(', ')}`,
-      )
+      const names = missing.join(', ')
+      lacking.set(names, [...(lacking.get(names) ?? []), code])
     }
+  }
+
+  for (const [names, codes] of lacking) {
+    const count = names.split(', ').length
+    warnings.push(
+      `src/locales/${codes.join(', ')}: ${count} text(s) missing, shown in ${fallback}: ${names}`,
+    )
   }
 
   const { text, literal, patterns } = usedNames(root)
