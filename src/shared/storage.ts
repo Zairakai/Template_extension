@@ -15,7 +15,10 @@ export function onChanged(
   callback: (changes: Record<string, unknown>) => void,
 ): void {
   api.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local') return
+    if (area !== 'local') {
+      return
+    }
+
     callback(
       Object.fromEntries(
         Object.entries(changes).map(([key, change]) => [key, change.newValue]),

@@ -168,6 +168,13 @@
   }
 }
 
+// The emojis have colours of their own, not the ones of the tokens: in the mode without colour they go grey.
+:root[data-vision='monochrome'] {
+  .symbol {
+    filter: grayscale(1);
+  }
+}
+
 @include more-contrast("[data-contrast='high']");
 
 @media (prefers-contrast: more), (forced-colors: active) {

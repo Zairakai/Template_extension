@@ -16,7 +16,7 @@ Only the latest version of this extension receives security updates.
 | Channel | Description | Contact / Link |
 | :--- | :--- | :--- |
 | **Issues** | For non-sensitive issues (bugs, public vulnerabilities). | [Open Issue][issues] |
-| **Email** | Private contact, for a vulnerability. | `security@the-white-rabbits.fr` |
+| **Email** | Private contact, for a vulnerability. | `{{MAINTAINER_EMAIL}}` |
 
 Please **do not disclose vulnerabilities publicly** until they have been reviewed.
 
@@ -41,4 +41,4 @@ Please **do not disclose vulnerabilities publicly** until they have been reviewe
 ---
 
 [handbook-security]: https://gitlab.com/zairakai/handbook/-/blob/main/SECURITY.md
-[issues]: {{REPOSITORY_URL}}/issues
+[issues]: {{ISSUES_URL}}

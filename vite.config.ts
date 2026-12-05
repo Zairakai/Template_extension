@@ -1,10 +1,12 @@
 import vue from '@vitejs/plugin-vue'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { defineConfig, type Plugin } from 'vite'
+import { type Plugin, defineConfig } from 'vite'
+import { checkLocales, localeCodes, shippedMessages } from './tools/locales.mjs'
 import { buildManifest } from './tools/manifest.mjs'
 
-const read = (file: string) => JSON.parse(readFileSync(resolve(import.meta.dirname, file), 'utf8'))
+const read = (file: string) =>
+  JSON.parse(readFileSync(resolve(import.meta.dirname, file), 'utf8'))
 
 // Writes dist/<browser>/manifest.json: the base manifest, what the browser changes, and the version of package.json.
 function manifest(browser: string): Plugin {
@@ -14,8 +16,45 @@ function manifest(browser: string): Plugin {
       const { version } = read('package.json')
       const file = read('browsers.json')[browser]?.manifest
       const override = file ? read(file) : {}
-      const source = JSON.stringify(buildManifest(read('manifests/base.json'), override, version), null, 2)
+      const source = JSON.stringify(
+        buildManifest(read('manifests/base.json'), override, version),
+        null,
+        2,
+      )
       this.emitFile({ type: 'asset', fileName: 'manifest.json', source })
+    },
+  }
+}
+
+// Checks the languages (tools/locales.mjs) and writes dist/<browser>/_locales/<code>/messages.json, without the descriptions.
+function locales(): Plugin {
+  const root = import.meta.dirname
+
+  return {
+    name: 'extension-locales',
+    buildStart() {
+      const { errors, warnings, files } = checkLocales(root)
+
+      for (const file of files) {
+        this.addWatchFile(file)
+      }
+
+      for (const warning of warnings) {
+        this.warn(warning)
+      }
+
+      if (errors.length > 0) {
+        this.error(`The languages are not right:\n  ${errors.join('\n  ')}`)
+      }
+    },
+    generateBundle() {
+      for (const code of localeCodes(root)) {
+        this.emitFile({
+          type: 'asset',
+          fileName: `_locales/${code}/messages.json`,
+          source: shippedMessages(root, code),
+        })
+      }
     },
   }
 }
@@ -28,7 +67,7 @@ export default defineConfig(() => {
     root: 'src',
     base: './',
     publicDir: resolve(import.meta.dirname, 'public'),
-    plugins: [vue(), manifest(browser)],
+    plugins: [vue(), manifest(browser), locales()],
     build: {
       outDir: resolve(import.meta.dirname, 'dist', browser),
       emptyOutDir: true,
@@ -37,10 +76,16 @@ export default defineConfig(() => {
         input: {
           options: resolve(import.meta.dirname, 'src/options/index.html'),
           popup: resolve(import.meta.dirname, 'src/popup/index.html'),
-          'background/index': resolve(import.meta.dirname, 'src/background/index.ts'),
+          'background/index': resolve(
+            import.meta.dirname,
+            'src/background/index.ts',
+          ),
         },
         output: {
-          entryFileNames: (chunk) => (chunk.name === 'background/index' ? 'background/index.js' : 'assets/[name]-[hash].js'),
+          entryFileNames: (chunk) =>
+            chunk.name === 'background/index'
+              ? 'background/index.js'
+              : 'assets/[name]-[hash].js',
         },
       },
     },

@@ -28,7 +28,9 @@ export const useSettingsStore = defineStore('settings', () => {
     applying = false
 
     watch(state, () => {
-      if (!applying) void write({ ...state })
+      if (!applying) {
+        void write({ ...state })
+      }
     })
 
     onChanged((changes) => {

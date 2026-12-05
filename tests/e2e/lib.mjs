@@ -28,24 +28,25 @@ export async function waitFor(
   while (Date.now() < end) {
     try {
       last = await check()
-      if (last) return last
+      if (last) {
+        return last
+      }
     } catch (error) {
       last = error
     }
     await sleep(interval)
   }
-  throw new Error(
-    `Timed out waiting for ${message}${last instanceof Error ? ` (${last.message})` : ''}`,
-  )
+
+  const detail = last instanceof Error ? ` (${last.message})` : ''
+
+  throw new Error(`Timed out waiting for ${message}${detail}`)
 }
 
 // The build of the browser under test: Chrome and Edge run the chromium build.
 function buildDir() {
-  const dir = path.join(
-    root,
-    'dist',
-    browser === 'firefox' ? 'firefox' : 'chromium',
-  )
+  const build = browser === 'firefox' ? 'firefox' : 'chromium'
+  const dir = path.join(root, 'dist', build)
+
   if (!fs.existsSync(path.join(dir, 'manifest.json'))) {
     throw new Error(`${dir} has no build: run npm run build first.`)
   }
@@ -172,5 +173,7 @@ export async function openPage(driver, url, ready) {
 }
 
 export async function quitBrowser(driver) {
-  if (driver) await driver.quit().catch(() => {})
+  if (driver) {
+    await driver.quit().catch(() => {})
+  }
 }

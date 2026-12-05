@@ -11,9 +11,9 @@
 | :--- | :--- | :--- |
 | **1. Install** | `npm install` | Install the dependencies and the files of `@zairakai/js-dev-tools` (configs, git hooks). |
 | **2. Branch** | `git checkout -b feature/#TICKET-name` | Create a branch from `develop`. |
-| **3. Code** | *(your IDE)* | Implement your change; `npm run build` makes `dist/<browser>/`, to load unpacked. |
+| **3. Code** | *(your IDE)* | Implement your change; `make build` makes `dist/<browser>/`, to load unpacked. |
 | **4. Quality** | `make quality` and `make typecheck` | Run the quality gate and the type check. |
-| **5. Test** | `make test` and `npm run e2e` | Run the unit tests, then the tests in a real browser (see the [HOWTO](HOWTO.md)). |
+| **5. Test** | `make test` and `make e2e` | Run the unit tests, then the tests in a real browser (see the [HOWTO](HOWTO.md)). |
 | **6. Commit** | `git commit -m "type(scope): #TICKET subject"` | Use the [Conventional Commits][git-rules] format. |
 | **7. Push** | `git push origin feature/#TICKET-name` | Push and open a {{REVIEW_REQUEST}} to `develop`. |
 
@@ -32,7 +32,7 @@
 | `make markdownlint` | Markdownlint | Validate Markdown documentation. |
 | `make typecheck` | vue-tsc | Run the TypeScript type check. |
 | `make test` | Vitest | Run the unit tests. |
-| `npm run e2e` | Selenium, axe | Run the extension in a real browser, with the accessibility checks. |
+| `make e2e` | Selenium, axe | Run the extension in a real browser, with the accessibility checks. |
 
 ---
 

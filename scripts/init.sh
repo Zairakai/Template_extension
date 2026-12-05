@@ -14,6 +14,10 @@
 # Variables:
 #   EXTENSION_SLUG, EXTENSION_NAME,
 #   EXTENSION_DESCRIPTION              required
+#   MAINTAINER_NAME                    the creator of the extension, its maintainer in package.json (default: the
+#                                      name of git); MAINTAINER_EMAIL and MAINTAINER_URL are optional
+#   FIREFOX_ID_DOMAIN                  the domain of the id of the Firefox add-on (slug@domain), when Firefox is supported
+#                                      (default: the domain of MAINTAINER_URL, else of MAINTAINER_EMAIL)
 #   BROWSERS                           the browsers to support, among the ones of
 #                                      browsers.json (default: all of them)
 #   SERVICE_DESK_TOKEN                 optional, the GitLab Service Desk address
@@ -146,6 +150,18 @@ ask EXTENSION_DESCRIPTION "One-line description"
 [[ "$EXTENSION_DESCRIPTION" != *[\"\\]* ]] ||
   die "the description must not contain a double quote or a backslash"
 
+# The creator of the extension is its maintainer; the author of the template stays a contributor (package.json).
+ask MAINTAINER_NAME "Name of the maintainer" "$(git config user.name 2>/dev/null || true)"
+[[ -n "$MAINTAINER_NAME" ]] || die "the name of the maintainer is required"
+[[ "$MAINTAINER_NAME" != *[\"\\]* ]] ||
+  die "the name of the maintainer must not contain a double quote or a backslash"
+ask MAINTAINER_EMAIL "E-mail of the maintainer (optional, Enter to skip)"
+ask MAINTAINER_URL "Web page of the maintainer (optional, Enter to skip)"
+for value in "$MAINTAINER_EMAIL" "$MAINTAINER_URL"; do
+  [[ "$value" != *[\"\\]* ]] ||
+    die "the e-mail and the web page of the maintainer must not contain a double quote or a backslash"
+done
+
 # The browsers of browsers.json, from which the extension keeps the ones it supports.
 KNOWN_BROWSERS="$(grep -o '^  "[a-z0-9-]*"' "${ROOT}/browsers.json" | tr -d ' "' | tr '\n' ' ')"
 ask BROWSERS "Browsers to support (${KNOWN_BROWSERS% })" "${KNOWN_BROWSERS% }"
@@ -154,6 +170,21 @@ for browser in $BROWSERS; do
     die "unknown browser '${browser}', known: ${KNOWN_BROWSERS% }"
 done
 [[ -n "${BROWSERS// /}" ]] || die "the extension needs at least one browser"
+
+# Firefox identifies an extension by an id that looks like an e-mail address (slug@domain): the domain is the one of the
+# creator, from the web page of the maintainer or from the e-mail, and it is asked when neither gives one.
+if [[ " ${BROWSERS} " == *" firefox "* ]]; then
+  firefox_domain=""
+  if [[ -n "$MAINTAINER_URL" ]]; then
+    firefox_domain="$(printf '%s' "$MAINTAINER_URL" | sed -E 's#^[A-Za-z]+://##; s#[/:?\#].*$##; s#^www\.##')"
+  elif [[ "$MAINTAINER_EMAIL" == *@* ]]; then
+    firefox_domain="${MAINTAINER_EMAIL#*@}"
+  fi
+  ask FIREFOX_ID_DOMAIN "Domain of the Firefox id (slug@domain)" "$firefox_domain"
+  [[ "$FIREFOX_ID_DOMAIN" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ ]] ||
+    die "the domain of the Firefox id is required (letters, digits, dots and dashes), got '${FIREFOX_ID_DOMAIN:-}'"
+fi
+FIREFOX_ID_DOMAIN="${FIREFOX_ID_DOMAIN:-}"
 
 ask SERVICE_DESK_TOKEN "GitLab Service Desk address (optional, Enter to skip)"
 ask HOST "Where the project lives (github, gitlab or none)" "github"
@@ -168,7 +199,27 @@ case "$HOST" in
 esac
 [[ -n "$REPOSITORY" ]] || REPOSITORY_URL=""
 
-export EXTENSION_SLUG EXTENSION_NAME EXTENSION_DESCRIPTION SERVICE_DESK_TOKEN HOST REPOSITORY REPOSITORY_URL REVIEW_REQUEST
+# The year of the copyright line of the creator, in the LICENSE next to the one of the template.
+YEAR="$(date +%Y)"
+
+# The author of package.json, as npm writes it: Name <e-mail> (web page).
+MAINTAINER_AUTHOR="$MAINTAINER_NAME"
+[[ -z "$MAINTAINER_EMAIL" ]] || MAINTAINER_AUTHOR+=" <${MAINTAINER_EMAIL}>"
+[[ -z "$MAINTAINER_URL" ]] || MAINTAINER_AUTHOR+=" (${MAINTAINER_URL})"
+
+# The page of the issues is not the same on both hosts.
+ISSUES_URL=""
+if [[ -n "$REPOSITORY_URL" ]]; then
+  ISSUES_URL="${REPOSITORY_URL}/issues"
+  [[ "$HOST" != "gitlab" ]] || ISSUES_URL="${REPOSITORY_URL}/-/issues"
+fi
+
+# The links of the notice of a translation that nobody checked (report a mistake, edit the file) are the ones of GitHub:
+# on another host, or without a repository, the notice has no link.
+TRANSLATION_URL=""
+[[ "$HOST" != "github" ]] || TRANSLATION_URL="$REPOSITORY_URL"
+
+export EXTENSION_SLUG EXTENSION_NAME EXTENSION_DESCRIPTION SERVICE_DESK_TOKEN HOST REPOSITORY REPOSITORY_URL ISSUES_URL MAINTAINER_NAME MAINTAINER_EMAIL MAINTAINER_URL MAINTAINER_AUTHOR YEAR FIREFOX_ID_DOMAIN TRANSLATION_URL REVIEW_REQUEST
 
 # REPLACEMENT
 # ================
@@ -192,7 +243,7 @@ github_browsers=()
 gitlab_browsers=()
 if [[ " ${BROWSERS} " == *" chromium "* ]]; then
   github_browsers+=(chrome edge)
-  gitlab_browsers+=(chrome)
+  gitlab_browsers+=(chrome edge)
 fi
 if [[ " ${BROWSERS} " == *" firefox "* ]]; then
   github_browsers+=(firefox)
@@ -204,7 +255,7 @@ GITHUB_MATRIX="${GITHUB_MATRIX%, }"
 GITLAB_MATRIX="${GITLAB_MATRIX%, }"
 export GITHUB_MATRIX GITLAB_MATRIX
 [[ ! -f .github/workflows/ci.yml ]] || perl -pi -e 's/browser: \[chrome, edge, firefox\]/browser: [$ENV{GITHUB_MATRIX}]/' .github/workflows/ci.yml
-[[ ! -f .gitlab-ci.yml ]] || perl -pi -e 's/BROWSER: \[chrome, firefox\]/BROWSER: [$ENV{GITLAB_MATRIX}]/' .gitlab-ci.yml
+[[ ! -f .gitlab-ci.yml ]] || perl -pi -e 's/BROWSER: \[chrome, edge, firefox\]/BROWSER: [$ENV{GITLAB_MATRIX}]/' .gitlab-ci.yml
 
 # The note for the people who start from the template is not for the package.
 perl -0pi -e 's/<!-- template:start -->.*?<!-- template:end -->\n+//s' README.md
@@ -217,9 +268,31 @@ while IFS= read -r -d '' file; do
     s/\{\{EXTENSION_DESCRIPTION\}\}/$ENV{EXTENSION_DESCRIPTION}/g;
     s/\{\{SERVICE_DESK_TOKEN\}\}/$ENV{SERVICE_DESK_TOKEN}/g;
     s/\{\{REPOSITORY_URL\}\}/$ENV{REPOSITORY_URL}/g;
+    s/\{\{ISSUES_URL\}\}/$ENV{ISSUES_URL}/g;
+    s/\{\{MAINTAINER_AUTHOR\}\}/$ENV{MAINTAINER_AUTHOR}/g;
+    s/\{\{YEAR\}\}/$ENV{YEAR}/g;
+    s/\{\{FIREFOX_ID_DOMAIN\}\}/$ENV{FIREFOX_ID_DOMAIN}/g;
+    s/\{\{MAINTAINER_NAME\}\}/$ENV{MAINTAINER_NAME}/g;
+    s/\{\{MAINTAINER_EMAIL\}\}/$ENV{MAINTAINER_EMAIL}/g;
+    s/\{\{MAINTAINER_URL\}\}/$ENV{MAINTAINER_URL}/g;
+    s/\{\{TRANSLATION_URL\}\}/$ENV{TRANSLATION_URL}/g;
     s/\{\{REVIEW_REQUEST\}\}/$ENV{REVIEW_REQUEST}/g;
   ' "$file"
 done < <(template_files)
+
+# What package.json cannot say without a repository, a service desk or a contact is left out, not written empty.
+[[ -n "$REPOSITORY_URL" ]] || perl -0pi -e '
+  s/^  "homepage": "",\n//m;
+  s/^  "repository": \{\n    "type": "git",\n    "url": "git\+\.git"\n  \},\n//m;
+  s/^    "url": "",\n//m;
+' package.json
+[[ -n "$SERVICE_DESK_TOKEN" ]] || perl -0pi -e '
+  s/,\n    "email": ""\n/\n/;
+  s/^    "email": ""\n//m;
+' package.json
+[[ -n "$MAINTAINER_EMAIL" ]] || perl -0pi -e 's/^      "email": "",\n//m' package.json
+[[ -n "$MAINTAINER_URL" ]] || perl -0pi -e 's/^      "url": "",\n//m' package.json
+perl -0pi -e 's/^  "bugs": \{\n  \},\n//m' package.json
 
 leftover=""
 while IFS= read -r -d '' file; do
@@ -264,6 +337,8 @@ cp governance/CONTRIBUTING.md governance/SECURITY.md .
 rm -rf -- governance
 # Without an address for the repository, the link to its issues goes.
 [[ -n "$REPOSITORY_URL" ]] || perl -ni -e 'print unless /\[issues\]/' SECURITY.md
+# The private contact is the e-mail of the maintainer: without one, the row goes.
+[[ -n "$MAINTAINER_EMAIL" ]] || perl -ni -e 'print unless /\*\*Email\*\*/' SECURITY.md
 
 # The governance stub leaves two TODO lines, which this package can fill.
 export TODO_DESK="TODO: add your project service desk email"

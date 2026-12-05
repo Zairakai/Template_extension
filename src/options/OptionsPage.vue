@@ -1,28 +1,27 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
-import { createTranslator } from '../shared/i18n'
+import { t } from '../shared/i18n'
 import { useSettingsStore } from '../stores/settings'
 
 const settings = useSettingsStore()
-const t = computed(() => createTranslator(settings.locale))
 </script>
 
 <template>
-  <a class="skip-link" href="#main">{{ t.__('app.skip') }}</a>
   <header>
-    <h1>{{ t.__('app.title') }}</h1>
+    <h1>{{ t('extName') }}</h1>
     <!-- The link of the current view gets aria-current="page" from the router. -->
-    <nav :aria-label="t.__('options.navigation')">
+    <nav :aria-label="t('options_navigation')">
       <RouterLink :to="{ name: 'general' }">{{
-        t.__('options.title')
+        t('options_title')
       }}</RouterLink>
       <RouterLink :to="{ name: 'appearance' }">{{
-        t.__('appearance.title')
+        t('appearance_title')
       }}</RouterLink>
-      <RouterLink :to="{ name: 'about' }">{{
-        t.__('options.about')
+      <!-- The log is a tool of the developer: its view is there when the log is turned on. -->
+      <RouterLink v-if="settings.debug" :to="{ name: 'debug' }">{{
+        t('debug_title')
       }}</RouterLink>
+      <RouterLink :to="{ name: 'about' }">{{ t('options_about') }}</RouterLink>
     </nav>
   </header>
   <main id="main" tabindex="-1">

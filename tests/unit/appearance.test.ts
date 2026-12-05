@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyAppearance, type Root } from '../../src/shared/appearance'
+import { type Root, applyAppearance } from '../../src/shared/appearance'
 import { DEFAULT_SETTINGS, normalizeSettings } from '../../src/shared/settings'
 
 function fakeRoot() {
@@ -34,6 +34,7 @@ describe('appearance', () => {
     })
     expect(attributes).toMatchObject({
       'data-theme': 'dark',
+      'data-skin': 'dark',
       'data-vision': 'monochrome',
       'data-contrast': 'auto',
     })
@@ -47,6 +48,16 @@ describe('appearance', () => {
     attributes['data-theme'] = 'dark'
     applyAppearance(root, DEFAULT_SETTINGS)
     expect(attributes).not.toHaveProperty('data-theme')
+    expect(attributes).not.toHaveProperty('data-skin')
+  })
+
+  it('writes the base of a theme that is built on another, and the theme itself', () => {
+    const { root, attributes } = fakeRoot()
+    applyAppearance(root, { ...DEFAULT_SETTINGS, theme: 'light' })
+    expect(attributes).toMatchObject({
+      'data-theme': 'light',
+      'data-skin': 'light',
+    })
   })
 
   it('keeps the usual line height when the spacing is the default', () => {

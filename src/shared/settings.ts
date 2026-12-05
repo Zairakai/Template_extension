@@ -1,6 +1,8 @@
+import { LANGUAGE_CODES } from '../locales/languages'
+import { THEME_CHOICES } from './themes'
+
 // The look: the theme, the modes for people who cannot rely on colour or need more contrast, less movement, and the
 // size and the spacing of the text. The page answers to them through attributes of the root element (appearance.ts).
-export const THEMES = ['auto', 'light', 'dark'] as const
 // The vision modes change the colours of the messages and give them a sign: two colour-blind modes, and one for people
 // who see no colour.
 export const VISIONS = [
@@ -17,7 +19,6 @@ export const TEXT_SPACINGS = ['default', 'wide', 'wcag', 'widest'] as const
 // The size of the text, in percent of the usual one.
 export const TEXT_SCALES = [80, 90, 100, 110, 125, 150, 175, 200] as const
 
-type Theme = (typeof THEMES)[number]
 type Vision = (typeof VISIONS)[number]
 type Contrast = (typeof CONTRASTS)[number]
 type Motion = (typeof MOTIONS)[number]
@@ -25,8 +26,11 @@ type TextSpacing = (typeof TEXT_SPACINGS)[number]
 
 export interface Settings {
   enabled: boolean
-  locale: 'auto' | 'en' | 'fr'
-  theme: Theme
+  locale: string
+  // Whether the extension keeps a log (the Debug view). Off by default: nothing is recorded until it is turned on.
+  debug: boolean
+  // The id of a theme (src/shared/themes.ts), or "auto" to follow the system.
+  theme: string
   vision: Vision
   contrast: Contrast
   motion: Motion
@@ -37,6 +41,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
   locale: 'auto',
+  debug: false,
   theme: 'auto',
   vision: 'standard',
   contrast: 'auto',
@@ -45,20 +50,23 @@ export const DEFAULT_SETTINGS: Settings = {
   textSpacing: 'default',
 }
 
+const booleanOr = (value: unknown, fallback: boolean): boolean =>
+  typeof value === 'boolean' ? value : fallback
+
 const oneOf = <T>(list: readonly T[], value: unknown, fallback: T): T =>
   list.includes(value as T) ? (value as T) : fallback
 
 // A value read from the storage that is not one of the choices (an old version, a file edited by hand) gives the default.
 export function normalizeSettings(raw: Partial<Settings>): Settings {
   return {
-    enabled:
-      typeof raw.enabled === 'boolean' ? raw.enabled : DEFAULT_SETTINGS.enabled,
+    enabled: booleanOr(raw.enabled, DEFAULT_SETTINGS.enabled),
     locale: oneOf(
-      ['auto', 'en', 'fr'] as const,
+      ['auto', ...LANGUAGE_CODES],
       raw.locale,
       DEFAULT_SETTINGS.locale,
     ),
-    theme: oneOf(THEMES, raw.theme, DEFAULT_SETTINGS.theme),
+    debug: booleanOr(raw.debug, DEFAULT_SETTINGS.debug),
+    theme: oneOf(THEME_CHOICES, raw.theme, DEFAULT_SETTINGS.theme),
     vision: oneOf(VISIONS, raw.vision, DEFAULT_SETTINGS.vision),
     contrast: oneOf(CONTRASTS, raw.contrast, DEFAULT_SETTINGS.contrast),
     motion: oneOf(MOTIONS, raw.motion, DEFAULT_SETTINGS.motion),

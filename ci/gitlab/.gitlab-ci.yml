@@ -4,7 +4,8 @@
 #
 # The order: the build, the checks (js:validate and js:quality, from dev-tools), the tests, then the zips.
 # A zip is made only when everything before it passed. The tests in a real browser (npm run e2e) run in the official
-# Playwright image, which has what the browsers need; Selenium Manager fetches the browser and its driver.
+# Playwright image, which has what the browsers need; Selenium Manager fetches the browser and its driver. They run
+# the same browsers as the GitHub workflow, for the same list of browsers.json (see the HOWTO, "The tests in CI").
 
 include:
   - project: 'zairakai/npm-packages/js-dev-tools'
@@ -39,9 +40,13 @@ extension:e2e:
   needs: ['js:install', 'extension:build']
   parallel:
     matrix:
-      - BROWSER: [chrome, firefox]
+      - BROWSER: [chrome, edge, firefox]
+  # A virtual screen, for the tests that need a window (DevTools). xvfb-run can block in this image: the screen is
+  # started here, and the tests are told where it is.
   script:
-    - npm run e2e
+    - Xvfb :99 -screen 0 1280x1024x24 &
+    - sleep 2
+    - DISPLAY=:99 npm run e2e
 
 extension:package:
   extends:
